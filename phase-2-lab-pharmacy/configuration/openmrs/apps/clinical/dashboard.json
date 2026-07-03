@@ -180,6 +180,29 @@
                     "maximumNoOfVisits": 8,
                     "groupByVisits": true
                 }
+            },
+            "treatments": {
+                "translationKey": "DASHBOARD_TITLE_TREATMENTS_KEY",
+                "type": "treatment",
+                "displayOrder": 4,
+                "dashboardConfig": {
+                    "showFlowSheet": false,
+                    "showListView": true,
+                    "showRoute": false,
+                    "showDrugForm": false,
+                    "numberOfVisits": 3,
+                    "showOtherActive": true,
+                    "showDetailsButton": false
+                },
+                "expandedViewConfig": {
+                    "showFlowSheet": false,
+                    "showListView": true,
+                    "showRoute": true,
+                    "showDrugForm": true,
+                    "numberOfVisits": 10,
+                    "showOtherActive": true,
+                    "showDetailsButton": false
+                }
             }
         }
     },
