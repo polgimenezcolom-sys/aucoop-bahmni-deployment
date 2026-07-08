@@ -368,17 +368,6 @@
                 "displayOrder": 6,
                 "translationKey": "DASHBOARD_TITLE_HISTORY_AND_EXAMINATIONS_KEY"
             },
-            "drugOther": {
-                "translationKey": "DASHBOARD_TITLE_TREATMENTS_KEY",
-                "type": "drugOrderDetails",
-                "displayType": "Full-Page",
-                "showDetailsButton": true,
-                "displayOrder": 24,
-                "dashboardConfig": {
-                    "showOnlyActive": true,
-                    "drugConceptSet": "All Other Drugs"
-                }
-            },
             "malaria": {
                 "title": "Malaria",
                 "type": "obsToObsFlowSheet",
@@ -393,17 +382,6 @@
                         "Malaria, Malaria Type",
                         "Malaria, Source"
                     ]
-                }
-            },
-            "Chronic Treatment Chart": {
-                "displayType": "Full-Page",
-                "title": "Chronic Treatment Chart",
-                "type": "chronicTreatmentChart",
-                "dashboardConfig": {
-                    "drugs": []
-                },
-                "expandedViewConfig": {
-                    "drugs": []
                 }
             }
         }
