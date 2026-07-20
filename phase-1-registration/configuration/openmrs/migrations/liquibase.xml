@@ -92,4 +92,5 @@
     <changeSet id="initialize-board-role-sjd" author="Pol">
         <sqlFile path="initialize_board_role.sql" endDelimiter=";"/>
     </changeSet>
+    <include file ="sjd_unit_visit_types_locations.xml"/>
 </databaseChangeLog>

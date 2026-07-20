@@ -67,5 +67,109 @@
     "label": "All",
     "order": 2,
     "requiredPrivilege": "app:clinical"
+  },
+  "bahmniClinicalPatientsSearchUnitOPD": {
+    "id": "bahmni.clinical.patients.search.unitOPD",
+    "extensionPointId": "org.bahmni.patient.search",
+    "type": "config",
+    "extensionParams": {
+      "searchHandler": "emrapi.sqlSearch.unitQueueOPD",
+      "display": "OPD",
+      "forwardUrl": "#/default/patient/{{patientUuid}}/dashboard"
+    },
+    "label": "OPD",
+    "order": 4,
+    "requiredPrivilege": "app:clinical"
+  },
+  "bahmniClinicalPatientsSearchUnitEmergency": {
+    "id": "bahmni.clinical.patients.search.unitEmergency",
+    "extensionPointId": "org.bahmni.patient.search",
+    "type": "config",
+    "extensionParams": {
+      "searchHandler": "emrapi.sqlSearch.unitQueueEmergency",
+      "display": "Emergency",
+      "forwardUrl": "#/default/patient/{{patientUuid}}/dashboard"
+    },
+    "label": "Emergency",
+    "order": 5,
+    "requiredPrivilege": "app:clinical"
+  },
+  "bahmniClinicalPatientsSearchUnitANCTriage": {
+    "id": "bahmni.clinical.patients.search.unitANCTriage",
+    "extensionPointId": "org.bahmni.patient.search",
+    "type": "config",
+    "extensionParams": {
+      "searchHandler": "emrapi.sqlSearch.unitQueueANCTriage",
+      "display": "ANC and Triage",
+      "forwardUrl": "#/default/patient/{{patientUuid}}/dashboard"
+    },
+    "label": "ANC and Triage",
+    "order": 6,
+    "requiredPrivilege": "app:clinical"
+  },
+  "bahmniClinicalPatientsSearchUnitMaternity": {
+    "id": "bahmni.clinical.patients.search.unitMaternity",
+    "extensionPointId": "org.bahmni.patient.search",
+    "type": "config",
+    "extensionParams": {
+      "searchHandler": "emrapi.sqlSearch.unitQueueMaternity",
+      "display": "Maternity",
+      "forwardUrl": "#/default/patient/{{patientUuid}}/dashboard"
+    },
+    "label": "Maternity",
+    "order": 7,
+    "requiredPrivilege": "app:clinical"
+  },
+  "bahmniClinicalPatientsSearchUnitPaediatrics": {
+    "id": "bahmni.clinical.patients.search.unitPaediatrics",
+    "extensionPointId": "org.bahmni.patient.search",
+    "type": "config",
+    "extensionParams": {
+      "searchHandler": "emrapi.sqlSearch.unitQueuePaediatrics",
+      "display": "Paediatrics",
+      "forwardUrl": "#/default/patient/{{patientUuid}}/dashboard"
+    },
+    "label": "Paediatrics",
+    "order": 8,
+    "requiredPrivilege": "app:clinical"
+  },
+  "bahmniClinicalPatientsSearchUnitGeneralWard": {
+    "id": "bahmni.clinical.patients.search.unitGeneralWard",
+    "extensionPointId": "org.bahmni.patient.search",
+    "type": "config",
+    "extensionParams": {
+      "searchHandler": "emrapi.sqlSearch.unitQueueGeneralWard",
+      "display": "General Ward",
+      "forwardUrl": "#/default/patient/{{patientUuid}}/dashboard"
+    },
+    "label": "General Ward",
+    "order": 9,
+    "requiredPrivilege": "app:clinical"
+  },
+  "bahmniClinicalPatientsSearchUnitTheatre": {
+    "id": "bahmni.clinical.patients.search.unitTheatre",
+    "extensionPointId": "org.bahmni.patient.search",
+    "type": "config",
+    "extensionParams": {
+      "searchHandler": "emrapi.sqlSearch.unitQueueTheatre",
+      "display": "Theatre",
+      "forwardUrl": "#/default/patient/{{patientUuid}}/dashboard"
+    },
+    "label": "Theatre",
+    "order": 10,
+    "requiredPrivilege": "app:clinical"
+  },
+  "bahmniClinicalPatientsSearchUnitDental": {
+    "id": "bahmni.clinical.patients.search.unitDental",
+    "extensionPointId": "org.bahmni.patient.search",
+    "type": "config",
+    "extensionParams": {
+      "searchHandler": "emrapi.sqlSearch.unitQueueDental",
+      "display": "Dental",
+      "forwardUrl": "#/default/patient/{{patientUuid}}/dashboard"
+    },
+    "label": "Dental",
+    "order": 11,
+    "requiredPrivilege": "app:clinical"
   }
 }

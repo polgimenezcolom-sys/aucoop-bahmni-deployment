@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-2.0.xsd">
+
+    <!-- SJD Lunsar: visits and login locations follow the hospital's real units.
+         Units: OPD, Emergency, ANC and Triage, Maternity, Paediatrics, General Ward, Theatre, Dental.
+         Source: TFM/2_Research/Forms/Units description (Unit Credentials.docx). -->
+
+    <changeSet id="sjd-unit-visit-types-rename-emergency" author="Pol">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">SELECT COUNT(*) FROM visit_type WHERE uuid='493ebb53-b2bd-4ced-b444-e0965804d771' AND name='EMERGENCY'</sqlCheck>
+        </preConditions>
+        <comment>Rename legacy EMERGENCY visit type to Emergency (unit name)</comment>
+        <sql>UPDATE visit_type SET name='Emergency', description='Emergency / casualty unit visit', changed_by=1, date_changed=NOW() WHERE uuid='493ebb53-b2bd-4ced-b444-e0965804d771';</sql>
+    </changeSet>
+
+    <changeSet id="sjd-unit-visit-types-retire-legacy" author="Pol">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM visit_type WHERE retired=1 AND uuid IN ('b7494a80-fdf9-49bb-bb40-396c47b40343','f3185c75-2c8c-476a-bf95-c77e8bb42edd','9772f68d-9fc5-4470-9b87-2b6139011cad')</sqlCheck>
+        </preConditions>
+        <comment>Retire IPD, Special OPD and Follow Up (Phase 1-2 visits are unit-based)</comment>
+        <sql>UPDATE visit_type SET retired=1, retired_by=1, date_retired=NOW(), retire_reason='Retired in Phase 1-2 (visits are unit-based)' WHERE uuid IN ('b7494a80-fdf9-49bb-bb40-396c47b40343','f3185c75-2c8c-476a-bf95-c77e8bb42edd','9772f68d-9fc5-4470-9b87-2b6139011cad');</sql>
+    </changeSet>
+
+    <changeSet id="sjd-unit-visit-type-anc-and-triage" author="Pol">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM visit_type WHERE uuid='782a132b-c180-4fce-957a-f675322b7b6c'</sqlCheck>
+        </preConditions>
+        <comment>Create ANC and Triage unit visit type</comment>
+        <sql>INSERT INTO visit_type (name, description, creator, date_created, uuid) VALUES ('ANC and Triage', 'Antenatal care and triage unit visit', 1, NOW(), '782a132b-c180-4fce-957a-f675322b7b6c');</sql>
+    </changeSet>
+
+    <changeSet id="sjd-unit-visit-type-maternity" author="Pol">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM visit_type WHERE uuid='f3bfcc74-cdfd-4d8f-a2be-2da03b605bcd'</sqlCheck>
+        </preConditions>
+        <comment>Create Maternity unit visit type</comment>
+        <sql>INSERT INTO visit_type (name, description, creator, date_created, uuid) VALUES ('Maternity', 'Maternity (delivery and postnatal) unit visit', 1, NOW(), 'f3bfcc74-cdfd-4d8f-a2be-2da03b605bcd');</sql>
+    </changeSet>
+
+    <changeSet id="sjd-unit-visit-type-paediatrics" author="Pol">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM visit_type WHERE uuid='65440c38-011a-4cc9-9d4e-b4d105ee5987'</sqlCheck>
+        </preConditions>
+        <comment>Create Paediatrics unit visit type</comment>
+        <sql>INSERT INTO visit_type (name, description, creator, date_created, uuid) VALUES ('Paediatrics', 'Paediatrics unit visit', 1, NOW(), '65440c38-011a-4cc9-9d4e-b4d105ee5987');</sql>
+    </changeSet>
+
+    <changeSet id="sjd-unit-visit-type-general-ward" author="Pol">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM visit_type WHERE uuid='edc9f9fe-c88d-4388-8dfb-d8cdb7402eca'</sqlCheck>
+        </preConditions>
+        <comment>Create General Ward unit visit type</comment>
+        <sql>INSERT INTO visit_type (name, description, creator, date_created, uuid) VALUES ('General Ward', 'General inpatient ward visit', 1, NOW(), 'edc9f9fe-c88d-4388-8dfb-d8cdb7402eca');</sql>
+    </changeSet>
+
+    <changeSet id="sjd-unit-visit-type-theatre" author="Pol">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM visit_type WHERE uuid='c46cb6b0-8ec1-4768-8d2e-7fb5a0012425'</sqlCheck>
+        </preConditions>
+        <comment>Create Theatre unit visit type</comment>
+        <sql>INSERT INTO visit_type (name, description, creator, date_created, uuid) VALUES ('Theatre', 'Surgical theatre unit visit', 1, NOW(), 'c46cb6b0-8ec1-4768-8d2e-7fb5a0012425');</sql>
+    </changeSet>
+
+    <changeSet id="sjd-unit-visit-type-dental" author="Pol">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM visit_type WHERE uuid='35309cb3-1f58-4bbc-b6cd-50685a538dd6'</sqlCheck>
+        </preConditions>
+        <comment>Create Dental unit visit type</comment>
+        <sql>INSERT INTO visit_type (name, description, creator, date_created, uuid) VALUES ('Dental', 'Dental unit visit', 1, NOW(), '35309cb3-1f58-4bbc-b6cd-50685a538dd6');</sql>
+    </changeSet>
+
+    <changeSet id="sjd-unit-locations-renames" author="Pol">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">SELECT COUNT(*) FROM location WHERE uuid='5e232c47-8ff5-4c5c-8057-7e39a64fefa5' AND name='OPD-1'</sqlCheck>
+        </preConditions>
+        <comment>Align default locations with SJD units (facility name, OPD, Paediatrics) and retire OPD-2</comment>
+        <sql>
+            UPDATE location SET name='St John of God Hospital', changed_by=1, date_changed=NOW() WHERE uuid='72636eba-29bf-4d6c-97c4-4b04d87a95b5';
+            UPDATE location SET name='OPD', changed_by=1, date_changed=NOW() WHERE uuid='5e232c47-8ff5-4c5c-8057-7e39a64fefa5';
+            UPDATE location SET name='Paediatrics', changed_by=1, date_changed=NOW() WHERE uuid='60864f46-e903-44b2-a59a-dd25d41eafbd';
+            UPDATE location SET name='Paediatrics Room-1', changed_by=1, date_changed=NOW() WHERE uuid='df352801-7c6c-4dd5-bbef-0c01a216d453';
+            UPDATE location SET retired=1, retired_by=1, date_retired=NOW(), retire_reason='Retired: units realigned to SJD hospital structure' WHERE uuid='62b55a63-f3a0-4f7c-9ea6-a85f2e7cd09a' AND retired=0;
+        </sql>
+    </changeSet>
+
+    <changeSet id="sjd-unit-location-anc-and-triage" author="Pol">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM location WHERE uuid='e8123dca-8103-4066-822d-2efcec74ca16'</sqlCheck>
+        </preConditions>
+        <comment>Create ANC and Triage login location</comment>
+        <sql>
+            INSERT INTO location (name, creator, date_created, uuid, parent_location) VALUES ('ANC and Triage', 1, NOW(), 'e8123dca-8103-4066-822d-2efcec74ca16', (SELECT location_id FROM (SELECT location_id FROM location WHERE uuid='72636eba-29bf-4d6c-97c4-4b04d87a95b5') t));
+            INSERT INTO location_tag_map (location_id, location_tag_id) SELECT l.location_id, lt.location_tag_id FROM location l JOIN location_tag lt ON lt.name='Login Location' WHERE l.uuid='e8123dca-8103-4066-822d-2efcec74ca16';
+        </sql>
+    </changeSet>
+
+    <changeSet id="sjd-unit-location-maternity" author="Pol">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM location WHERE uuid='40b9b365-da24-4b54-996e-c38545889839'</sqlCheck>
+        </preConditions>
+        <comment>Create Maternity login location</comment>
+        <sql>
+            INSERT INTO location (name, creator, date_created, uuid, parent_location) VALUES ('Maternity', 1, NOW(), '40b9b365-da24-4b54-996e-c38545889839', (SELECT location_id FROM (SELECT location_id FROM location WHERE uuid='72636eba-29bf-4d6c-97c4-4b04d87a95b5') t));
+            INSERT INTO location_tag_map (location_id, location_tag_id) SELECT l.location_id, lt.location_tag_id FROM location l JOIN location_tag lt ON lt.name='Login Location' WHERE l.uuid='40b9b365-da24-4b54-996e-c38545889839';
+        </sql>
+    </changeSet>
+
+    <changeSet id="sjd-unit-location-theatre" author="Pol">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM location WHERE uuid='c78c0099-8fb4-4662-93a4-e73f81cdf814'</sqlCheck>
+        </preConditions>
+        <comment>Create Theatre login location</comment>
+        <sql>
+            INSERT INTO location (name, creator, date_created, uuid, parent_location) VALUES ('Theatre', 1, NOW(), 'c78c0099-8fb4-4662-93a4-e73f81cdf814', (SELECT location_id FROM (SELECT location_id FROM location WHERE uuid='72636eba-29bf-4d6c-97c4-4b04d87a95b5') t));
+            INSERT INTO location_tag_map (location_id, location_tag_id) SELECT l.location_id, lt.location_tag_id FROM location l JOIN location_tag lt ON lt.name='Login Location' WHERE l.uuid='c78c0099-8fb4-4662-93a4-e73f81cdf814';
+        </sql>
+    </changeSet>
+
+    <changeSet id="sjd-unit-location-dental" author="Pol">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM location WHERE uuid='95f20666-2939-45a2-8968-e00f6d1009cf'</sqlCheck>
+        </preConditions>
+        <comment>Create Dental login location</comment>
+        <sql>
+            INSERT INTO location (name, creator, date_created, uuid, parent_location) VALUES ('Dental', 1, NOW(), '95f20666-2939-45a2-8968-e00f6d1009cf', (SELECT location_id FROM (SELECT location_id FROM location WHERE uuid='72636eba-29bf-4d6c-97c4-4b04d87a95b5') t));
+            INSERT INTO location_tag_map (location_id, location_tag_id) SELECT l.location_id, lt.location_tag_id FROM location l JOIN location_tag lt ON lt.name='Login Location' WHERE l.uuid='95f20666-2939-45a2-8968-e00f6d1009cf';
+        </sql>
+    </changeSet>
+
+    <changeSet id="sjd-unit-queue-gp-opd" author="Pol" runOnChange="true">
+        <comment>Worklist query for the OPD unit tab (emrapi.sqlSearch.unitQueueOPD)</comment>
+        <sql>INSERT INTO global_property (property, property_value, description, uuid) VALUES ('emrapi.sqlSearch.unitQueueOPD', 'SELECT DISTINCT pi.identifier AS identifier, concat(pn.given_name, '' '', pn.family_name) AS name, p.gender AS gender, p.uuid AS uuid, p.birthdate AS date_of_birth, v.uuid AS activeVisitUuid, v.date_started AS date_started FROM patient pat JOIN person p ON p.person_id = pat.patient_id AND p.voided = 0 JOIN person_name pn ON pn.person_id = pat.patient_id AND pn.voided = 0 AND pn.preferred = 1 JOIN patient_identifier pi ON pi.patient_id = pat.patient_id AND pi.voided = 0 AND pi.preferred = 1 JOIN visit v ON v.patient_id = pat.patient_id AND v.voided = 0 AND v.date_stopped IS NULL JOIN visit_type vt ON vt.visit_type_id = v.visit_type_id AND vt.name = ''OPD'' ORDER BY v.date_started DESC', 'Unit worklist: patients with an open visit of type OPD', UUID()) ON DUPLICATE KEY UPDATE property_value=VALUES(property_value), description=VALUES(description);</sql>
+    </changeSet>
+
+    <changeSet id="sjd-unit-queue-gp-emergency" author="Pol" runOnChange="true">
+        <comment>Worklist query for the Emergency unit tab (emrapi.sqlSearch.unitQueueEmergency)</comment>
+        <sql>INSERT INTO global_property (property, property_value, description, uuid) VALUES ('emrapi.sqlSearch.unitQueueEmergency', 'SELECT DISTINCT pi.identifier AS identifier, concat(pn.given_name, '' '', pn.family_name) AS name, p.gender AS gender, p.uuid AS uuid, p.birthdate AS date_of_birth, v.uuid AS activeVisitUuid, v.date_started AS date_started FROM patient pat JOIN person p ON p.person_id = pat.patient_id AND p.voided = 0 JOIN person_name pn ON pn.person_id = pat.patient_id AND pn.voided = 0 AND pn.preferred = 1 JOIN patient_identifier pi ON pi.patient_id = pat.patient_id AND pi.voided = 0 AND pi.preferred = 1 JOIN visit v ON v.patient_id = pat.patient_id AND v.voided = 0 AND v.date_stopped IS NULL JOIN visit_type vt ON vt.visit_type_id = v.visit_type_id AND vt.name = ''Emergency'' ORDER BY v.date_started DESC', 'Unit worklist: patients with an open visit of type Emergency', UUID()) ON DUPLICATE KEY UPDATE property_value=VALUES(property_value), description=VALUES(description);</sql>
+    </changeSet>
+
+    <changeSet id="sjd-unit-queue-gp-anctriage" author="Pol" runOnChange="true">
+        <comment>Worklist query for the ANC and Triage unit tab (emrapi.sqlSearch.unitQueueANCTriage)</comment>
+        <sql>INSERT INTO global_property (property, property_value, description, uuid) VALUES ('emrapi.sqlSearch.unitQueueANCTriage', 'SELECT DISTINCT pi.identifier AS identifier, concat(pn.given_name, '' '', pn.family_name) AS name, p.gender AS gender, p.uuid AS uuid, p.birthdate AS date_of_birth, v.uuid AS activeVisitUuid, v.date_started AS date_started FROM patient pat JOIN person p ON p.person_id = pat.patient_id AND p.voided = 0 JOIN person_name pn ON pn.person_id = pat.patient_id AND pn.voided = 0 AND pn.preferred = 1 JOIN patient_identifier pi ON pi.patient_id = pat.patient_id AND pi.voided = 0 AND pi.preferred = 1 JOIN visit v ON v.patient_id = pat.patient_id AND v.voided = 0 AND v.date_stopped IS NULL JOIN visit_type vt ON vt.visit_type_id = v.visit_type_id AND vt.name = ''ANC and Triage'' ORDER BY v.date_started DESC', 'Unit worklist: patients with an open visit of type ANC and Triage', UUID()) ON DUPLICATE KEY UPDATE property_value=VALUES(property_value), description=VALUES(description);</sql>
+    </changeSet>
+
+    <changeSet id="sjd-unit-queue-gp-maternity" author="Pol" runOnChange="true">
+        <comment>Worklist query for the Maternity unit tab (emrapi.sqlSearch.unitQueueMaternity)</comment>
+        <sql>INSERT INTO global_property (property, property_value, description, uuid) VALUES ('emrapi.sqlSearch.unitQueueMaternity', 'SELECT DISTINCT pi.identifier AS identifier, concat(pn.given_name, '' '', pn.family_name) AS name, p.gender AS gender, p.uuid AS uuid, p.birthdate AS date_of_birth, v.uuid AS activeVisitUuid, v.date_started AS date_started FROM patient pat JOIN person p ON p.person_id = pat.patient_id AND p.voided = 0 JOIN person_name pn ON pn.person_id = pat.patient_id AND pn.voided = 0 AND pn.preferred = 1 JOIN patient_identifier pi ON pi.patient_id = pat.patient_id AND pi.voided = 0 AND pi.preferred = 1 JOIN visit v ON v.patient_id = pat.patient_id AND v.voided = 0 AND v.date_stopped IS NULL JOIN visit_type vt ON vt.visit_type_id = v.visit_type_id AND vt.name = ''Maternity'' ORDER BY v.date_started DESC', 'Unit worklist: patients with an open visit of type Maternity', UUID()) ON DUPLICATE KEY UPDATE property_value=VALUES(property_value), description=VALUES(description);</sql>
+    </changeSet>
+
+    <changeSet id="sjd-unit-queue-gp-paediatrics" author="Pol" runOnChange="true">
+        <comment>Worklist query for the Paediatrics unit tab (emrapi.sqlSearch.unitQueuePaediatrics)</comment>
+        <sql>INSERT INTO global_property (property, property_value, description, uuid) VALUES ('emrapi.sqlSearch.unitQueuePaediatrics', 'SELECT DISTINCT pi.identifier AS identifier, concat(pn.given_name, '' '', pn.family_name) AS name, p.gender AS gender, p.uuid AS uuid, p.birthdate AS date_of_birth, v.uuid AS activeVisitUuid, v.date_started AS date_started FROM patient pat JOIN person p ON p.person_id = pat.patient_id AND p.voided = 0 JOIN person_name pn ON pn.person_id = pat.patient_id AND pn.voided = 0 AND pn.preferred = 1 JOIN patient_identifier pi ON pi.patient_id = pat.patient_id AND pi.voided = 0 AND pi.preferred = 1 JOIN visit v ON v.patient_id = pat.patient_id AND v.voided = 0 AND v.date_stopped IS NULL JOIN visit_type vt ON vt.visit_type_id = v.visit_type_id AND vt.name = ''Paediatrics'' ORDER BY v.date_started DESC', 'Unit worklist: patients with an open visit of type Paediatrics', UUID()) ON DUPLICATE KEY UPDATE property_value=VALUES(property_value), description=VALUES(description);</sql>
+    </changeSet>
+
+    <changeSet id="sjd-unit-queue-gp-generalward" author="Pol" runOnChange="true">
+        <comment>Worklist query for the General Ward unit tab (emrapi.sqlSearch.unitQueueGeneralWard)</comment>
+        <sql>INSERT INTO global_property (property, property_value, description, uuid) VALUES ('emrapi.sqlSearch.unitQueueGeneralWard', 'SELECT DISTINCT pi.identifier AS identifier, concat(pn.given_name, '' '', pn.family_name) AS name, p.gender AS gender, p.uuid AS uuid, p.birthdate AS date_of_birth, v.uuid AS activeVisitUuid, v.date_started AS date_started FROM patient pat JOIN person p ON p.person_id = pat.patient_id AND p.voided = 0 JOIN person_name pn ON pn.person_id = pat.patient_id AND pn.voided = 0 AND pn.preferred = 1 JOIN patient_identifier pi ON pi.patient_id = pat.patient_id AND pi.voided = 0 AND pi.preferred = 1 JOIN visit v ON v.patient_id = pat.patient_id AND v.voided = 0 AND v.date_stopped IS NULL JOIN visit_type vt ON vt.visit_type_id = v.visit_type_id AND vt.name = ''General Ward'' ORDER BY v.date_started DESC', 'Unit worklist: patients with an open visit of type General Ward', UUID()) ON DUPLICATE KEY UPDATE property_value=VALUES(property_value), description=VALUES(description);</sql>
+    </changeSet>
+
+    <changeSet id="sjd-unit-queue-gp-theatre" author="Pol" runOnChange="true">
+        <comment>Worklist query for the Theatre unit tab (emrapi.sqlSearch.unitQueueTheatre)</comment>
+        <sql>INSERT INTO global_property (property, property_value, description, uuid) VALUES ('emrapi.sqlSearch.unitQueueTheatre', 'SELECT DISTINCT pi.identifier AS identifier, concat(pn.given_name, '' '', pn.family_name) AS name, p.gender AS gender, p.uuid AS uuid, p.birthdate AS date_of_birth, v.uuid AS activeVisitUuid, v.date_started AS date_started FROM patient pat JOIN person p ON p.person_id = pat.patient_id AND p.voided = 0 JOIN person_name pn ON pn.person_id = pat.patient_id AND pn.voided = 0 AND pn.preferred = 1 JOIN patient_identifier pi ON pi.patient_id = pat.patient_id AND pi.voided = 0 AND pi.preferred = 1 JOIN visit v ON v.patient_id = pat.patient_id AND v.voided = 0 AND v.date_stopped IS NULL JOIN visit_type vt ON vt.visit_type_id = v.visit_type_id AND vt.name = ''Theatre'' ORDER BY v.date_started DESC', 'Unit worklist: patients with an open visit of type Theatre', UUID()) ON DUPLICATE KEY UPDATE property_value=VALUES(property_value), description=VALUES(description);</sql>
+    </changeSet>
+
+    <changeSet id="sjd-unit-queue-gp-dental" author="Pol" runOnChange="true">
+        <comment>Worklist query for the Dental unit tab (emrapi.sqlSearch.unitQueueDental)</comment>
+        <sql>INSERT INTO global_property (property, property_value, description, uuid) VALUES ('emrapi.sqlSearch.unitQueueDental', 'SELECT DISTINCT pi.identifier AS identifier, concat(pn.given_name, '' '', pn.family_name) AS name, p.gender AS gender, p.uuid AS uuid, p.birthdate AS date_of_birth, v.uuid AS activeVisitUuid, v.date_started AS date_started FROM patient pat JOIN person p ON p.person_id = pat.patient_id AND p.voided = 0 JOIN person_name pn ON pn.person_id = pat.patient_id AND pn.voided = 0 AND pn.preferred = 1 JOIN patient_identifier pi ON pi.patient_id = pat.patient_id AND pi.voided = 0 AND pi.preferred = 1 JOIN visit v ON v.patient_id = pat.patient_id AND v.voided = 0 AND v.date_stopped IS NULL JOIN visit_type vt ON vt.visit_type_id = v.visit_type_id AND vt.name = ''Dental'' ORDER BY v.date_started DESC', 'Unit worklist: patients with an open visit of type Dental', UUID()) ON DUPLICATE KEY UPDATE property_value=VALUES(property_value), description=VALUES(description);</sql>
+    </changeSet>
+
+</databaseChangeLog>

@@ -124,7 +124,12 @@ Bahmni.Registration.customValidator = {
                     showAllBtn.id = 'sjd-show-all-btn';
                     showAllBtn.type = 'button';
                     showAllBtn.textContent = 'Show All Patients';
-                    showAllBtn.style.backgroundColor = '#0b3583'; // SJD Blue
+                    // Fixed SJD blue (the former hover shade); no color change on hover.
+                    // Use the 'background' shorthand with !important: Bahmni's base CSS paints every button
+                    // with a white->grey gradient (a background-IMAGE) that sits on top of any
+                    // background-color, so setting only the colour left it looking grey. The shorthand
+                    // clears that gradient so the solid blue actually shows, including on hover.
+                    showAllBtn.style.setProperty('background', '#07245c', 'important');
                     showAllBtn.style.color = '#ffffff';
                     showAllBtn.style.border = 'none';
                     showAllBtn.style.borderRadius = '4px';
@@ -132,15 +137,7 @@ Bahmni.Registration.customValidator = {
                     showAllBtn.style.marginLeft = '10px';
                     showAllBtn.style.fontWeight = 'bold';
                     showAllBtn.style.cursor = 'pointer';
-                    showAllBtn.style.transition = 'background-color 0.2s';
-                    
-                    showAllBtn.addEventListener('mouseover', function() {
-                        showAllBtn.style.backgroundColor = '#07245c';
-                    });
-                    showAllBtn.addEventListener('mouseout', function() {
-                        showAllBtn.style.backgroundColor = '#0b3583';
-                    });
-                    
+
                     showAllBtn.onclick = function() {
                         nameInput.value = '%';
                         nameInput.dispatchEvent(new Event('input', { bubbles: true }));

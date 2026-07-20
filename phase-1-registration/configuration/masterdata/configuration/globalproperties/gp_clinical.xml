@@ -37,5 +37,117 @@
             </value>
             <description>SQL query to get the list of emergency medications to be acknowledged</description>
         </globalProperty>
+        <globalProperty>
+            <property>emrapi.sqlSearch.unitQueueOPD</property>
+            <value>
+                SELECT DISTINCT pi.identifier AS identifier, concat(pn.given_name, ' ', pn.family_name) AS name, p.gender AS gender, p.uuid AS uuid, p.birthdate AS date_of_birth, v.uuid AS activeVisitUuid, v.date_started AS date_started
+                FROM patient pat
+                JOIN person p ON p.person_id = pat.patient_id AND p.voided = 0
+                JOIN person_name pn ON pn.person_id = pat.patient_id AND pn.voided = 0 AND pn.preferred = 1
+                JOIN patient_identifier pi ON pi.patient_id = pat.patient_id AND pi.voided = 0 AND pi.preferred = 1
+                JOIN visit v ON v.patient_id = pat.patient_id AND v.voided = 0 AND v.date_stopped IS NULL
+                JOIN visit_type vt ON vt.visit_type_id = v.visit_type_id AND vt.name = 'OPD'
+                ORDER BY v.date_started DESC
+            </value>
+            <description>Unit worklist: patients with an open visit of type OPD</description>
+        </globalProperty>
+        <globalProperty>
+            <property>emrapi.sqlSearch.unitQueueEmergency</property>
+            <value>
+                SELECT DISTINCT pi.identifier AS identifier, concat(pn.given_name, ' ', pn.family_name) AS name, p.gender AS gender, p.uuid AS uuid, p.birthdate AS date_of_birth, v.uuid AS activeVisitUuid, v.date_started AS date_started
+                FROM patient pat
+                JOIN person p ON p.person_id = pat.patient_id AND p.voided = 0
+                JOIN person_name pn ON pn.person_id = pat.patient_id AND pn.voided = 0 AND pn.preferred = 1
+                JOIN patient_identifier pi ON pi.patient_id = pat.patient_id AND pi.voided = 0 AND pi.preferred = 1
+                JOIN visit v ON v.patient_id = pat.patient_id AND v.voided = 0 AND v.date_stopped IS NULL
+                JOIN visit_type vt ON vt.visit_type_id = v.visit_type_id AND vt.name = 'Emergency'
+                ORDER BY v.date_started DESC
+            </value>
+            <description>Unit worklist: patients with an open visit of type Emergency</description>
+        </globalProperty>
+        <globalProperty>
+            <property>emrapi.sqlSearch.unitQueueANCTriage</property>
+            <value>
+                SELECT DISTINCT pi.identifier AS identifier, concat(pn.given_name, ' ', pn.family_name) AS name, p.gender AS gender, p.uuid AS uuid, p.birthdate AS date_of_birth, v.uuid AS activeVisitUuid, v.date_started AS date_started
+                FROM patient pat
+                JOIN person p ON p.person_id = pat.patient_id AND p.voided = 0
+                JOIN person_name pn ON pn.person_id = pat.patient_id AND pn.voided = 0 AND pn.preferred = 1
+                JOIN patient_identifier pi ON pi.patient_id = pat.patient_id AND pi.voided = 0 AND pi.preferred = 1
+                JOIN visit v ON v.patient_id = pat.patient_id AND v.voided = 0 AND v.date_stopped IS NULL
+                JOIN visit_type vt ON vt.visit_type_id = v.visit_type_id AND vt.name = 'ANC and Triage'
+                ORDER BY v.date_started DESC
+            </value>
+            <description>Unit worklist: patients with an open visit of type ANC and Triage</description>
+        </globalProperty>
+        <globalProperty>
+            <property>emrapi.sqlSearch.unitQueueMaternity</property>
+            <value>
+                SELECT DISTINCT pi.identifier AS identifier, concat(pn.given_name, ' ', pn.family_name) AS name, p.gender AS gender, p.uuid AS uuid, p.birthdate AS date_of_birth, v.uuid AS activeVisitUuid, v.date_started AS date_started
+                FROM patient pat
+                JOIN person p ON p.person_id = pat.patient_id AND p.voided = 0
+                JOIN person_name pn ON pn.person_id = pat.patient_id AND pn.voided = 0 AND pn.preferred = 1
+                JOIN patient_identifier pi ON pi.patient_id = pat.patient_id AND pi.voided = 0 AND pi.preferred = 1
+                JOIN visit v ON v.patient_id = pat.patient_id AND v.voided = 0 AND v.date_stopped IS NULL
+                JOIN visit_type vt ON vt.visit_type_id = v.visit_type_id AND vt.name = 'Maternity'
+                ORDER BY v.date_started DESC
+            </value>
+            <description>Unit worklist: patients with an open visit of type Maternity</description>
+        </globalProperty>
+        <globalProperty>
+            <property>emrapi.sqlSearch.unitQueuePaediatrics</property>
+            <value>
+                SELECT DISTINCT pi.identifier AS identifier, concat(pn.given_name, ' ', pn.family_name) AS name, p.gender AS gender, p.uuid AS uuid, p.birthdate AS date_of_birth, v.uuid AS activeVisitUuid, v.date_started AS date_started
+                FROM patient pat
+                JOIN person p ON p.person_id = pat.patient_id AND p.voided = 0
+                JOIN person_name pn ON pn.person_id = pat.patient_id AND pn.voided = 0 AND pn.preferred = 1
+                JOIN patient_identifier pi ON pi.patient_id = pat.patient_id AND pi.voided = 0 AND pi.preferred = 1
+                JOIN visit v ON v.patient_id = pat.patient_id AND v.voided = 0 AND v.date_stopped IS NULL
+                JOIN visit_type vt ON vt.visit_type_id = v.visit_type_id AND vt.name = 'Paediatrics'
+                ORDER BY v.date_started DESC
+            </value>
+            <description>Unit worklist: patients with an open visit of type Paediatrics</description>
+        </globalProperty>
+        <globalProperty>
+            <property>emrapi.sqlSearch.unitQueueGeneralWard</property>
+            <value>
+                SELECT DISTINCT pi.identifier AS identifier, concat(pn.given_name, ' ', pn.family_name) AS name, p.gender AS gender, p.uuid AS uuid, p.birthdate AS date_of_birth, v.uuid AS activeVisitUuid, v.date_started AS date_started
+                FROM patient pat
+                JOIN person p ON p.person_id = pat.patient_id AND p.voided = 0
+                JOIN person_name pn ON pn.person_id = pat.patient_id AND pn.voided = 0 AND pn.preferred = 1
+                JOIN patient_identifier pi ON pi.patient_id = pat.patient_id AND pi.voided = 0 AND pi.preferred = 1
+                JOIN visit v ON v.patient_id = pat.patient_id AND v.voided = 0 AND v.date_stopped IS NULL
+                JOIN visit_type vt ON vt.visit_type_id = v.visit_type_id AND vt.name = 'General Ward'
+                ORDER BY v.date_started DESC
+            </value>
+            <description>Unit worklist: patients with an open visit of type General Ward</description>
+        </globalProperty>
+        <globalProperty>
+            <property>emrapi.sqlSearch.unitQueueTheatre</property>
+            <value>
+                SELECT DISTINCT pi.identifier AS identifier, concat(pn.given_name, ' ', pn.family_name) AS name, p.gender AS gender, p.uuid AS uuid, p.birthdate AS date_of_birth, v.uuid AS activeVisitUuid, v.date_started AS date_started
+                FROM patient pat
+                JOIN person p ON p.person_id = pat.patient_id AND p.voided = 0
+                JOIN person_name pn ON pn.person_id = pat.patient_id AND pn.voided = 0 AND pn.preferred = 1
+                JOIN patient_identifier pi ON pi.patient_id = pat.patient_id AND pi.voided = 0 AND pi.preferred = 1
+                JOIN visit v ON v.patient_id = pat.patient_id AND v.voided = 0 AND v.date_stopped IS NULL
+                JOIN visit_type vt ON vt.visit_type_id = v.visit_type_id AND vt.name = 'Theatre'
+                ORDER BY v.date_started DESC
+            </value>
+            <description>Unit worklist: patients with an open visit of type Theatre</description>
+        </globalProperty>
+        <globalProperty>
+            <property>emrapi.sqlSearch.unitQueueDental</property>
+            <value>
+                SELECT DISTINCT pi.identifier AS identifier, concat(pn.given_name, ' ', pn.family_name) AS name, p.gender AS gender, p.uuid AS uuid, p.birthdate AS date_of_birth, v.uuid AS activeVisitUuid, v.date_started AS date_started
+                FROM patient pat
+                JOIN person p ON p.person_id = pat.patient_id AND p.voided = 0
+                JOIN person_name pn ON pn.person_id = pat.patient_id AND pn.voided = 0 AND pn.preferred = 1
+                JOIN patient_identifier pi ON pi.patient_id = pat.patient_id AND pi.voided = 0 AND pi.preferred = 1
+                JOIN visit v ON v.patient_id = pat.patient_id AND v.voided = 0 AND v.date_stopped IS NULL
+                JOIN visit_type vt ON vt.visit_type_id = v.visit_type_id AND vt.name = 'Dental'
+                ORDER BY v.date_started DESC
+            </value>
+            <description>Unit worklist: patients with an open visit of type Dental</description>
+        </globalProperty>
     </globalProperties>
 </config>

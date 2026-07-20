@@ -61,10 +61,44 @@
             "autoCompleteFields":["familyName"],
             "defaultIdentifierPrefix": "SJD",
             "defaultVisitType": "OPD",
-            "visitTypes": ["OPD"],
             "forwardUrlsForVisitTypes": [
                 {
                     "visitType": "OPD",
+                    "forwardUrl": "../home/index.html#/dashboard",
+                    "translationKey": "Registration Home"
+                },
+                {
+                    "visitType": "Emergency",
+                    "forwardUrl": "../home/index.html#/dashboard",
+                    "translationKey": "Registration Home"
+                },
+                {
+                    "visitType": "ANC and Triage",
+                    "forwardUrl": "../home/index.html#/dashboard",
+                    "translationKey": "Registration Home"
+                },
+                {
+                    "visitType": "Maternity",
+                    "forwardUrl": "../home/index.html#/dashboard",
+                    "translationKey": "Registration Home"
+                },
+                {
+                    "visitType": "Paediatrics",
+                    "forwardUrl": "../home/index.html#/dashboard",
+                    "translationKey": "Registration Home"
+                },
+                {
+                    "visitType": "General Ward",
+                    "forwardUrl": "../home/index.html#/dashboard",
+                    "translationKey": "Registration Home"
+                },
+                {
+                    "visitType": "Theatre",
+                    "forwardUrl": "../home/index.html#/dashboard",
+                    "translationKey": "Registration Home"
+                },
+                {
+                    "visitType": "Dental",
                     "forwardUrl": "../home/index.html#/dashboard",
                     "translationKey": "Registration Home"
                 }
