@@ -32,4 +32,66 @@
             update organization set is_active='Y' where name='Bahmni';
         </sql>
     </changeSet>
+
+    <!-- ============================================================
+         SJD simplification (Phase 2): a minimal lab-technician login.
+         Goal: keep the OpenELIS UI as simple as possible for a low-IT
+         setting by exposing ONLY the four core lab functions:
+           - Order / sample reception   (role: Intake)
+           - Results entry              (role: Results entry)
+           - Result validation          (role: Validation)
+           - Print report               (role: Reports)
+         The superuser 'admin' account is left fully powered for
+         configuration/maintenance. 'lab' has is_admin='N' and its
+         initial password is copied from 'admin' (change after first login).
+         ============================================================ -->
+    <changeSet id="sjd-create-lab-minimal-2026" author="Pol">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">select count(*) from system_user where login_name='lab';</sqlCheck>
+        </preConditions>
+        <comment>Create minimal 'lab' operator restricted to the 4 core lab functions</comment>
+        <sql>
+            INSERT INTO system_user (id, login_name, last_name, first_name, is_active, is_employee, lastupdated)
+            VALUES (nextVal('system_user_seq'), 'lab', 'Technician', 'Lab', 'Y', 'Y', now());
+        </sql>
+        <sql>
+            INSERT INTO login_user (id, login_name, password, password_expired_dt, account_locked, account_disabled, is_admin, user_time_out)
+            SELECT nextVal('login_user_seq'), 'lab', password, DATE '2030-12-31', 'N', 'N', 'N', '480'
+            FROM login_user WHERE login_name = 'admin';
+        </sql>
+        <sql>
+            INSERT INTO system_user_role (system_user_id, role_id)
+            SELECT su.id, sr.id
+            FROM system_user su
+            JOIN system_role sr ON sr.name IN ('Validation', 'Intake', 'Results entry', 'Reports')
+            WHERE su.login_name = 'lab';
+        </sql>
+    </changeSet>
+
+    <!-- ============================================================
+         SJD simplification (Phase 2): trim the OpenELIS top menu bar.
+         This OpenELIS build renders the menu straight from the `menu`
+         table (MenuUtil.getMenuAsHTML) with NO per-user/role filtering,
+         so tabs can only be hidden globally by removing their rows.
+         We remove clutter tabs (Patient, Non Conformity, Upload, Lab
+         Dashboard, Help) and the unwanted Reports sub-items, leaving:
+         Home, Sample, Results, Result Validation, Reports (patient
+         printout), Administration. NOTE: this affects all users incl.
+         admin; admin reaches removed pages by direct URL if needed.
+         runAlways=true so it re-applies even if OpenELIS re-seeds menus.
+         ============================================================ -->
+    <changeSet id="sjd-trim-openelis-menu-2026" author="Pol" runAlways="true">
+        <comment>Remove clutter tabs + unwanted Reports sub-items from the OpenELIS menu</comment>
+        <sql>
+            DELETE FROM menu WHERE element_id IN (
+              'menu_labDashboard',
+              'menu_patient', 'menu_patient_add_or_edit',
+              'menu_nonconformity',
+              'blah', 'menu_upload',
+              'menu_help',
+              'menu_reports_nonconformity', 'menu_reports_nonconformity_date', 'menu_reports_nonconformity_section',
+              'menu_reports_aggregate', 'menu_reports_aggregate_all',
+              'menu_reports_auditTrail');
+        </sql>
+    </changeSet>
 </databaseChangeLog>
