@@ -4,6 +4,141 @@
 > meaningful change; the thesis-writer and reviewers read it to stay in sync.
 > Entry format: `## YYYY-MM-DD — <title>` then: what changed · files touched · phase · verification · status.
 
+## 2026-07-21 — C (reword half): cryptic error toasts now plain-language via i18n (mechanism verified)
+- **Verified mechanism:** server error toasts render via `{{error.value | translate}}`
+  (`common/ui-helper/messages.html`), and Bahmni **merges** `bahmni_config/openmrs/i18n/<app>/locale_en.json`
+  over the bundled translations — so a key equal to the raw message replaces the text. Config-only
+  (hard-refresh; localStorage may cache locales → empty-cache reload guarantees it). No restart.
+- **Reworded (both phases), served & confirmed live:**
+  - `Order.type.cannot.determine` → clinical: "One of the selected items can't be ordered as a test or
+    medicine. Remove any unusual (non-test) item… then Save again."
+  - `VISIT_OF_THIS_PATIENT_AT_SAME_LOCATION_EXISTS` → registration: "This patient already has an open
+    visit in this unit…"
+  - `NO_LOCATION_TAGGED_TO_VISIT_LOCATION` → registration: "This login location can't start visits yet…"
+- **Deliberately NOT reworded:** generic catch-alls (e.g. "An error has occurred on the server.
+  Information not saved.") — specific wording would mislead; diagnose via the doc's §3.
+- **Files:** `openmrs/i18n/clinical/locale_en.json` + `openmrs/i18n/registration/locale_en.json`
+  (phase-1 AND phase-2). `docs/bahmni-error-reference.md` §4 documents the approach.
+- **Prevent half (pending Pol):** `Order.type.cannot.determine` — remove the non-test tiles from the
+  orderable menu so it's impossible. Needs SJD's lab-test list OR a decision to prune unused CIEL panels
+  (arterial blood gas, TB culture/smear/drug-sensitivity, antibiotic/antiviral susceptibility, stool O&P,
+  and the leaked "Vital signs"→Temperature edge). Reword covers the interim.
+- **Status:** ✅ reword done + verified; ⏳ prevent (orderables curation) awaiting Pol's decision.
+
+## 2026-07-21 — Error-reference enriched from official wiki + published interactive "Bahmni Message Helper"
+- **A (research):** read the official **Bahmni Common Troubleshooting Guide** (Confluence) directly via
+  the in-app browser (WebFetch was bot-blocked) and folded verified items into `docs/bahmni-error-reference.md`:
+  §2.6 request-header-too-large (concrete `maxHttpHeaderSize` fix), and new §2.12 **404 after phase
+  switch → `docker compose restart proxy`** (high relevance — container recreation reassigns IPs),
+  §2.13 "OpenMRS service unavailable" at login (cookie/incognito), §2.14 data-entry errors → search
+  index, §2.15 first-CSV-upload 500 / zero-date. Removed the now-redundant CSV entries.
+- **B (staff page):** built a self-contained, searchable **interactive helper** for clinical staff and
+  published it as an Artifact — **"Bahmni Message Helper"**:
+  https://claude.ai/code/artifact/f3806dcc-b2f8-423a-b86c-8c1977d595fe (private to Pol's claude.ai;
+  share from the page's menu). 14 messages, plain language, **traffic-light** system (🟢 you can fix /
+  🟠 try then IT / 🔴 tell IT), live search + filter chips, native expand (works with JS off), light/dark,
+  print stylesheet, **no docker/passwords** (those stay in the Markdown). SJD-blue palette. **Source now
+  version-controlled** at `docs/bahmni-message-helper.html` (+ copy in `TFM/.../Project_Logs/`). To update
+  the live page on the SAME URL, re-publish the Artifact with `url=<that link>` (a bare re-publish from a
+  new path mints a new URL). Later tweak: split the sticky header so only search+chips stay pinned and the
+  title/legend scroll away (was eating the viewport). Update workflow documented in the Project_Logs README.
+- **C (next):** the "prevent-then-reword" pass — for each error, (1) make it impossible via config where
+  we can (e.g. clean the orderables menu so un-orderable tiles vanish → the Order.type error can't
+  happen), else (2) reword via i18n locale files, else (3) leave to the diagnose playbook. Not started.
+- **Status:** ✅ A + B done; ⏳ C pending.
+
+## 2026-07-21 — Fixed OpenELIS crash-loop (liquibase checksum) + restored the hardcoded logbook row
+- **Symptoms:** after Docker Desktop restarted, `bahmni-standard-openelis-1` crash-looped (exit 255); logs
+  showed `Migration Failed: Validation Failed ... sjd-trim-openelis-menu-2026`. Separately the flatten step
+  had DELETED `menu_results_logbook`, which OpenELIS `MenuUtil` hardcodes → menu-render NPE after login.
+- **Root cause:** I used `runAlways="true"`, which does NOT exist in Liquibase **1.9.5** (the openelis image) —
+  so the changesets were run-once; later editing the trim changeset (added By Status/Referred-out) changed its
+  checksum → validation aborts the whole migration → `start.sh` (`set -e`) exits → restart loop.
+- **Fix:** (a) `runAlways`→`runOnChange` on both SJD menu changesets (1.9-valid; re-applies on edit, no
+  checksum abort); (b) rewrote `sjd-flatten` to KEEP `menu_results_logbook` (guarded INSERT) and hide it via
+  `custom-simplify.css` (`li:has(> a#menu_results_logbook){display:none}`), and to LEAVE Validation as OpenELIS
+  ships it (also MenuUtil-managed) — only Reports stays a one-click link; all statements idempotent;
+  (c) `UPDATE databasechangelog SET md5sum=NULL WHERE id LIKE 'sjd-%'` to clear stale checksums; (d) `docker
+  restart` → migration validated, container stable (`restarts=0`), HTTP 200, menu correct.
+- **Gotcha:** Windows Docker bind-mount lag made the start wrapper append a STALE custom-simplify.css on the
+  restart right after a host edit (logbook rule missing) → re-applied live. Only bites edit-then-immediate-restart.
+- **Files:** `openelis/migrations/liquibase.xml`, `openelis/custom/custom-simplify.css`.
+- **Status:** ✅ OpenELIS stable + serving; menu = Home/Sample/Results(By Patient·By Accession)/Validation/
+  Reports, Administration hidden per-user; pending Pol's empty-cache reload to view the final flat menu.
+
+## 2026-07-20 — OpenELIS UI simplified: menu flattened + per-user CSS/JS overlay (home tiles, admin tab)
+- **What:** Completed the OpenELIS operator-view simplification. (a) DB `menu` table flattened via
+  liquibase (runAlways): Results dropdown → just "By Patient"/"By Accession" (removed the Search grouping
+  and the "Enter"/logbook branch that exploded into one item per test-section department); Validation and
+  Reports became **one-click tabs** (action_url set on the parent, children removed). (b) Frontend overlay
+  (`openelis/custom/custom-simplify.css` + `.js`) injected at container start by a wrapper
+  (`start-with-overlay.sh`, wired via the openelis `command:` in bahmni-docker compose): hides the static
+  home-page Patient+Inventory tiles, and hides the Administration tab **per-user** (JS tags non-admin
+  sessions `body.oe-operator`; `admin` keeps full access). Operator now sees Home · Sample · Results ·
+  Validation · Reports — the 4-verb loop only.
+- **Key gotcha:** OpenELIS serves assets as `...?ver=` with an EMPTY build number → Chrome caches them
+  hard; JS/CSS changes need an *empty-cache* reload (DevTools → Empty Cache and Hard Reload) to appear.
+- **Files:** `openelis/migrations/liquibase.xml` (changesets `sjd-trim-`/`sjd-flatten-openelis-menu`,
+  runAlways), `openelis/custom/{custom-simplify.css,.js,start-with-overlay.sh}`, bahmni-docker
+  `docker-compose.yml` (openelis `command:` — the only out-of-repo line), `docs/openelis-simplification-roadmap.md`.
+- **Verification:** container recreated; menu trim persisted; overlay re-applied by wrapper (marker
+  present); Pol confirmed via screenshots (3 tiles, no Administration tab for `lab`).
+- **⚠️ RESUME HERE (next session, top priority):**
+  1. **Docker daemon went unresponsive** at end of session (`docker version` timed out) — host overload,
+     likely the parallel OpenMRS ~26-min search-index rebuild starving Windows/Docker Desktop. Fix:
+     wait for load to drop or restart Docker Desktop; containers auto-restart (`unless-stopped`), no data
+     lost. OpenELIS needs 3–12 min after restart.
+  2. **KNOWN BUG I introduced — must fix before OpenELIS is usable:** the flatten step DELETED
+     `menu_results_logbook`, but OpenELIS `MenuUtil` **hardcodes** that element_id (string constants
+     `menu_results_logbook` / `MENU_RESULTS_LOGBOOK` in `MenuUtil.class`) to attach test-section children.
+     A missing row → NPE while rendering the menu → every post-login page errors → "cannot enter". FIX:
+     (a) re-INSERT `menu_results_logbook` (id 180, parent=menu_results, display_key
+     `banner.menu.results.logbook`) — guarded INSERT ... WHERE NOT EXISTS; (b) HIDE it via CSS instead
+     (`custom-simplify.css`: `li:has(> a#menu_results_logbook){display:none!important}`); (c) EDIT changeset
+     `sjd-flatten-openelis-menu-2026` to NOT delete `menu_results_logbook` (keep row, rely on CSS) so a
+     fresh deploy never hits the NPE. Same caution applies to `menu_resultvalidation` (kept — ok).
+- **Also open:** confirm result-entry style (By Patient/Accession vs department-register); optionally trim
+  `test_section`s to SJD's real departments; then move to Odoo/pharmacy simplification.
+- **Status:** 🟡 simplification applied + version-controlled, BUT the logbook-row deletion is a latent
+  crash — RESTORE IT FIRST next session, then verify OpenELIS loads for `lab`.
+
+## 2026-07-20 — New doc: Bahmni Error & Message Reference (troubleshooting catalogue)
+- **What:** Created `docs/bahmni-error-reference.md` — a living catalogue of the error messages Bahmni
+  can show at SJD, each tagged User (🙋) vs System/Config (🛠) and by confidence (✅ verified here /
+  🔎 found in app code / 📖 known from wiki/forums). Sections: §0 first-response triage, §1 user
+  errors, §2 system/config errors, §3 how-to-diagnose playbook (server logs + the `log.level` debug
+  technique), §4 sources. Seeded from this deployment's verified errors (Order.type.cannot.determine,
+  ObsMapper NPE, [object Object] tabs, patient/null, CurrentMonthOfTreatment.groovy, restart 502s) plus
+  message keys found in the registration app (VISIT_..._EXISTS, NO_LOCATION_TAGGED_TO_VISIT_LOCATION)
+  and community-documented ones (request-header-too-large on Orders, caseSensitive GP, CSV first-upload,
+  zero-date, address-hierarchy). Noted there is NO single official Bahmni error catalogue — hence the doc.
+- **Files:** `docs/bahmni-error-reference.md` (+ reference copy in `TFM/4_Deployment/Bahmni/Project_Logs/`).
+- **Verification / next:** grows over time; keep confidence tags honest. Web sources (wiki/Talk) were
+  partly bot-blocked (403/truncated) so entries are our own summaries with links, not copied text.
+- **Status:** ✅ v1 written + thesis copy placed.
+
+## 2026-07-20 — Diagnosed "Order.type.cannot.determine" on lab orders (unmapped concept classes) — FIX PENDING
+- **Symptom:** Saving a lab test order (and, by knock-on, any consultation that still has a stuck lab
+  order in its draft) fails with `Order.type.cannot.determine`.
+- **Root cause (confirmed via debug stack trace, OpenMRS 2.5.14):** `OrderServiceImpl.ensureOrderTypeIsSet`
+  calls `getOrderTypeByConceptClass(concept.class)`; a Bahmni lab order is a plain `org.openmrs.Order`
+  (not `TestOrder`), so there's no UUID fallback → if the concept's class isn't mapped to an order type,
+  it throws. Walking the **"All Orderables"** set (what the Orders tab loads), these classes are **NOT
+  mapped** and blow up when ordered: `Misc`(19), `Specimen`(19), `Anatomy`(11), `Question`(10),
+  `Finding`(6), `ConvSet`(5). Mapped and working: `Test`+`LabSet`→Lab Order, `Radiology`, `Procedure`,
+  `Drug`. The unmapped ones are mostly container folders (Lab Samples, Radiology/Procedure Orders,
+  "… specialty" sets) and stray CIEL detail concepts (Findings/Questions) that leaked into the tree.
+- **Medications are NOT the cause:** omeprazole (concept 483) is class `Drug` → Drug Order, correct.
+  The omeprazole save failed only because the earlier **unsaved lab orders were still in the consultation
+  draft** — Bahmni commits all orders in one transaction, so the broken lab order fails the whole save.
+  Workaround: remove the pending lab orders (or start a fresh consultation) and meds save fine.
+- **Diagnosis only — no changes made** beyond temporarily toggling `log.level` debug (restored to warn).
+- **Fix options (pending Pol):** need the exact 2 lab tests Pol ordered. Then either (a) reclassify any
+  genuinely-orderable-but-miscategorised test to `Test`/`LabSet`, or (b) trim non-orderable concepts out
+  of "All Orderables". **Avoid** blindly mapping `Misc`/`Question`/`Finding`/`Anatomy` to an order type —
+  that would make junk (e.g. "Free text comment", specialty folders) orderable.
+- **Status:** 🔍 diagnosed; ⏳ awaiting the failing test names to apply the minimal correct fix.
+
 ## 2026-07-20 — Fixed unit worklists opening patient/null/dashboard (wrong SQL column aliases)
 - **What:** Clicking a patient in any unit worklist tab navigated to `#/default/patient/null/dashboard`
   ("The requested information does not exist"). Cause: the clinical tile view fills the tab's
@@ -21,9 +156,11 @@
   Restarted `bahmni-standard-openmrs-1` at 14:22.
 - **Files (phase-1 AND phase-2):** `masterdata/.../globalproperties/gp_clinical.xml`,
   `openmrs/migrations/sjd_unit_visit_types_locations.xml`. Live DB updated too. XML re-validated.
-- **Verification / next:** after openmrs finishes starting, click a patient in the Emergency tab →
-  should open `.../patient/<uuid>/dashboard`, not `/null/`. Same now works for the Pharmacy Queue tab.
-- **Status:** ✅ code+DB fixed both phases; ⏳ pending openmrs startup + Pol's click test.
+- **Verification:** openmrs restart finished (~26 min; search-index rebuild + context refresh); session
+  endpoint 200. Confirmed the Emergency worklist query now returns `uuid` and `activeVisitUuid` (was
+  `patient_uuid`/`visit_uuid`) — so tiles open `.../patient/<uuid>/dashboard`, not `/null/`. Pharmacy
+  Queue tab fixed by the same change.
+- **Status:** ✅ code+DB fixed both phases, restart applied, query output verified; pending Pol's UI click.
 
 ## 2026-07-20 — "Show All Patients" button fixed blue; thesis reference copies of the logs
 - **What:** Two small items.
@@ -87,6 +224,29 @@
   (5) today's test patient appears under **Emergency**. Note: existing IPD/Special OPD/Follow Up visits
   keep their (retired) type — history intact. TODO: per-unit throughput board report.
 - **Status:** ✅ applied live + version-controlled both phases; pending Pol's visual check.
+
+## 2026-07-15 — OpenELIS full simplification: DB menu trim + persistent CSS/JS overlay (verified)
+- **What:** Completed the OpenELIS UI adaptation for low-IT-literacy lab staff. Two layers:
+  (1) **DB tier (liquibase, in-repo):** extended the menu trim to also drop Results→By Status and
+  Results→Referred-out. Operator top bar is now Home / Sample / Results (Search + Logbook) /
+  Result Validation / Reports. (2) **Frontend overlay (in-repo assets + startup hook):**
+  `openelis/custom/custom-simplify.css` hides the Patient + Inventory **home tiles** (static JSP,
+  unreachable by the menu table) and hides the **Administration tab per-user** — `custom-simplify.js`
+  adds `body.oe-operator` for any session whose #user-info is not the "Open ELIS" superuser, so lab
+  operators lose Administration while `admin` keeps it. Injected by appending to the served
+  openElisCore.css + jquery file at container start via `openelis/custom/start-with-overlay.sh`
+  (backgrounded, idempotent, `exec /start.sh` so it can never block app boot).
+- **Files:** `configuration/openelis/migrations/liquibase.xml` (added results sub-items to trim
+  changeset); NEW `configuration/openelis/custom/{custom-simplify.css,custom-simplify.js,start-with-overlay.sh}`;
+  `D:\Bahmni\bahmni-docker\bahmni-standard\docker-compose.yml` (openelis `command:` → wrapper — the ONLY
+  out-of-repo change; overlay assets themselves are version-controlled). Full rationale in
+  `docs/openelis-simplification-roadmap.md`.
+- **Phase:** 2. **Verification:** recreated `bahmni-standard-openelis-1` → overlay markers re-appeared
+  in served css/js on fresh boot (css_marker=1, js_marker=1), OpenELIS returned HTTP 302 (healthy),
+  menu trim persisted (6 top tabs). ✅ persistent across restart.
+- **Note:** home tiles are hidden globally (admin too); scope to `body.oe-operator` if admin should
+  keep them. Architecture is legacy Struts/JSP (NOT AngularJS/React) — no SPA to modify.
+- **Status:** ✅ done & verified end-to-end; version-controlled + reproducible.
 
 ## 2026-07-15 — OpenELIS menu is NOT role-aware → trimmed top bar globally via liquibase
 - **What:** Discovered (by reading the WAR: `MenuUtil.getMenuAsHTML`) that this OpenELIS build renders
