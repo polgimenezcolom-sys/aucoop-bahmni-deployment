@@ -92,5 +92,9 @@
     <changeSet id="initialize-board-role-sjd" author="Pol">
         <sqlFile path="initialize_board_role.sql" endDelimiter=";"/>
     </changeSet>
+    <changeSet id="grant-clinical-reports-access-sjd" author="Pol">
+        <comment>Wire the Doctor role into the clinical report tier (app:reports:access + app:reports:standard)</comment>
+        <sqlFile path="grant_clinical_reports_access.sql" endDelimiter=";"/>
+    </changeSet>
     <include file ="sjd_unit_visit_types_locations.xml"/>
 </databaseChangeLog>

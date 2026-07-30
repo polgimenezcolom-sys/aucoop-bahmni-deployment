@@ -27,7 +27,7 @@
     "url": "../reports/",
     "icon": "fa-file-text-o",
     "order": 3,
-    "requiredPrivilege": "app:reports:board"
+    "requiredPrivilege": "app:reports:access"
   },
   "laboratory": {
     "id": "bahmni.laboratory",
@@ -44,9 +44,18 @@
     "extensionPointId": "org.bahmni.home.dashboard",
     "type": "link",
     "label": "Pharmacy (Odoo)",
-    "url": "http://localhost:8069",
+    "url": "/bahmni_config/openmrs/apps/pharmacy/index.html",
     "icon": "fa-medkit",
     "order": 5,
     "requiredPrivilege": "app:pharmacy"
+  },
+  "helpCenter": {
+    "id": "bahmni.helpCenter",
+    "extensionPointId": "org.bahmni.home.dashboard",
+    "type": "link",
+    "label": "Help / Learn",
+    "url": "/bahmni_config/openmrs/apps/help/index.html",
+    "icon": "fa-question-circle",
+    "order": 6
   }
 }
