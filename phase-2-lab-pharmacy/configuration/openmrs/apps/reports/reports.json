@@ -1,6 +1,6 @@
 {
   "labOrderResultLog": {
-    "name": "Lab Order & Result Log",
+    "name": "Lab Order and Result Log",
     "type": "labOrders",
     "requiredPrivilege": "app:reports:standard",
     "config": {
@@ -24,7 +24,7 @@
   },
 
   "labTestsByTestAndGender": {
-    "name": "Lab Tests by Test & Gender",
+    "name": "Lab Tests by Test and Gender",
     "type": "aggregation",
     "requiredPrivilege": "app:reports:board",
     "config": {
