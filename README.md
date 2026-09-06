@@ -131,5 +131,5 @@ Bahmni is developed by [Bahmni Coalition](https://www.bahmni.org/) with support 
 
 ## 👤 Author
 
-Pol Gibert — MSc Telecommunications Engineering, UPC Barcelona  
+Pol Giménez Colom — MSc Telecommunications Engineering, UPC Barcelona  
 AUCOOP (Associació per a la Universitat, la Cooperació i el Desenvolupament)
