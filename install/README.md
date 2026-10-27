@@ -106,9 +106,9 @@ Expected services (Bahmni Standard):
 
 | Service | URL | Credentials |
 |---|---|---|
-| **Bahmni EMR** | http://localhost/ | superman / Admin123 |
-| **OpenMRS Admin** | http://localhost/openmrs/ | superman / Admin123 |
-| **Odoo** | http://localhost:8069/ | admin / admin |
+| **Bahmni EMR** | http://localhost/ | Bahmni default admin account (see bahmni-docker docs) |
+| **OpenMRS Admin** | http://localhost/openmrs/ | same account as Bahmni EMR |
+| **Odoo** | http://localhost:8069/ | Odoo default admin account |
 
 ## 🛑 Step 6: Stop / Restart
 

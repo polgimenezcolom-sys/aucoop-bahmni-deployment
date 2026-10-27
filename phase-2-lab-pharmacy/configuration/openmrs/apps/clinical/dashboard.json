@@ -203,6 +203,22 @@
                     "showOtherActive": true,
                     "showDetailsButton": false
                 }
+            },
+            "labResults": {
+                "translationKey": "DASHBOARD_TITLE_LAB_RESULTS_KEY",
+                "type": "labOrders",
+                "displayOrder": 5,
+                "dashboardConfig": {
+                    "title": null,
+                    "numberOfVisits": 100,
+                    "showChart": false,
+                    "showTable": true,
+                    "showDetailsButton": true,
+                    "latestAccessionCount": 100
+                },
+                "expandedViewConfig": {
+                    "numberOfVisits": 100
+                }
             }
         }
     },

@@ -2,6 +2,8 @@
 
 > **"Data drives decisions"** — Transform clinical data into actionable insights.
 
+> **Status (October 2026): not configured.** It depends on the data of Phases 1–3 and on integration with the national DHIS2. Thesis §8.3.5 and §10.1.
+
 ## 🎯 Goal
 
 Generate reports and dashboards from the clinical data accumulated in Phases 1–3. This phase transforms raw patient encounters, lab results, and billing data into actionable information for hospital management, public health surveillance, and donor reporting.

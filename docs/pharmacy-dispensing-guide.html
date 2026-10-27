@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pharmacy — How to give medicines &amp; manage stock · SJD Hospital</title>
+<style>
+  :root{
+    --blue:#07245c; --blue-2:#0e3a86; --teal:#0e7c6b; --teal-ink:#0b5c50;
+    --amber:#b45309; --amber-bg:#fef3e2; --amber-line:#f6c88a;
+    --green:#15803d; --green-bg:#e6f4ea; --green-line:#a7d8b6;
+    --red:#b3261e; --red-bg:#fbeae9;
+    --paper:#f4f6f8; --card:#ffffff; --ink:#16232b; --soft:#5b6c76; --line:#dbe4e9;
+    --shadow:0 10px 30px rgba(7,36,92,.08);
+    --r:16px; --maxw:940px;
+    --f-sans:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --paper:#0e161c; --card:#16232b; --ink:#eaf1f4; --soft:#9fb1bb; --line:#26343d;
+      --shadow:0 12px 34px rgba(0,0,0,.45);
+      --amber-bg:#3a2a14; --amber-line:#6b4a1e; --amber:#f2b968;
+      --green-bg:#12301f; --green-line:#245e3a; --green:#7fce9c;
+      --red-bg:#3a1c1a; --red:#f0a29c; --teal:#48c9b4;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#0e161c; --card:#16232b; --ink:#eaf1f4; --soft:#9fb1bb; --line:#26343d;
+    --shadow:0 12px 34px rgba(0,0,0,.45);
+    --amber-bg:#3a2a14; --amber-line:#6b4a1e; --amber:#f2b968;
+    --green-bg:#12301f; --green-line:#245e3a; --green:#7fce9c;
+    --red-bg:#3a1c1a; --red:#f0a29c; --teal:#48c9b4;
+  }
+  :root[data-theme="light"]{
+    --paper:#f4f6f8; --card:#ffffff; --ink:#16232b; --soft:#5b6c76; --line:#dbe4e9;
+    --shadow:0 10px 30px rgba(7,36,92,.08);
+    --amber-bg:#fef3e2; --amber-line:#f6c88a; --amber:#b45309;
+    --green-bg:#e6f4ea; --green-line:#a7d8b6; --green:#15803d;
+    --red-bg:#fbeae9; --red:#b3261e; --teal:#0e7c6b;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-sans);
+    line-height:1.55;font-size:17px;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
+
+  /* header */
+  header.top{background:linear-gradient(160deg,var(--blue),var(--blue-2));color:#fff;
+    padding:34px 0 30px;box-shadow:var(--shadow)}
+  header.top .wrap{display:flex;flex-direction:column;gap:6px}
+  .badge{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);
+    padding:5px 12px;border-radius:999px;font-size:.8rem;letter-spacing:.04em;text-transform:uppercase}
+  header.top h1{margin:.35rem 0 0;font-size:clamp(1.6rem,4.6vw,2.35rem);line-height:1.12;
+    text-wrap:balance;font-weight:800;letter-spacing:-.01em}
+  header.top p{margin:.2rem 0 0;font-size:1.05rem;color:#d7e0f2;max-width:60ch}
+
+  main{padding:34px 0 10px}
+  section{margin:0 0 40px}
+  .eyebrow{display:flex;align-items:center;gap:10px;font-size:.82rem;font-weight:700;
+    letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin:0 0 12px}
+  .eyebrow .n{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;
+    background:var(--teal);color:#fff;font-size:.9rem;font-weight:800}
+  h2{font-size:clamp(1.3rem,3vw,1.7rem);margin:0 0 6px;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+  .lead{color:var(--soft);margin:0 0 18px;max-width:64ch}
+
+  /* connect flow */
+  .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:stretch}
+  @media(max-width:760px){.flow{grid-template-columns:1fr 1fr}}
+  .flow .step{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+    padding:16px 14px;box-shadow:var(--shadow);position:relative;display:flex;flex-direction:column;gap:6px}
+  .flow .em{font-size:1.7rem}
+  .flow .step b{font-size:.98rem}
+  .flow .step span{color:var(--soft);font-size:.86rem;line-height:1.4}
+  .flow .who{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;font-weight:700;color:var(--teal)}
+
+  /* task cards with numbered steps */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+    box-shadow:var(--shadow);overflow:hidden}
+  .card .hd{display:flex;align-items:center;gap:14px;padding:18px 20px;
+    border-bottom:1px solid var(--line);background:linear-gradient(0deg,transparent,rgba(14,124,107,.04))}
+  .card .hd .icon{flex:none;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;
+    font-size:1.5rem;background:var(--teal);color:#fff}
+  .card .hd h3{margin:0;font-size:1.2rem;font-weight:800}
+  .card .hd p{margin:2px 0 0;color:var(--soft);font-size:.9rem}
+  ol.steps{list-style:none;counter-reset:s;margin:0;padding:8px 0}
+  ol.steps li{counter-increment:s;display:grid;grid-template-columns:44px 1fr;gap:14px;
+    align-items:start;padding:14px 20px}
+  ol.steps li::before{content:counter(s);grid-row:1/99;width:34px;height:34px;border-radius:50%;
+    background:var(--blue);color:#fff;font-weight:800;display:grid;place-items:center;font-size:1rem}
+  :root[data-theme="dark"] ol.steps li::before{background:var(--teal);color:#06231d}
+  @media (prefers-color-scheme:dark){ol.steps li::before{background:var(--teal);color:#06231d}}
+  ol.steps li b{font-weight:700}
+  ol.steps li .sub{color:var(--soft);font-size:.92rem;margin-top:2px}
+  kbd{font-family:var(--f-sans);font-weight:700;background:var(--paper);border:1px solid var(--line);
+    border-bottom-width:2px;border-radius:7px;padding:1px 8px;font-size:.9em;white-space:nowrap}
+  .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;
+    font-size:.82rem;font-weight:700;white-space:nowrap}
+  .pill.go{background:var(--teal);color:#fff}
+  .pill.wait{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-line)}
+  .pill.done{background:var(--green-bg);color:var(--green);border:1px solid var(--green-line)}
+
+  /* interactive demo */
+  .demo{margin:18px 20px 22px;border:1px dashed var(--line);border-radius:14px;
+    padding:14px;background:var(--paper)}
+  .demo .tag{font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;font-weight:700;
+    color:var(--soft);margin:0 0 10px;display:flex;align-items:center;gap:8px}
+  .mock{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .mock .banner{padding:11px 14px;font-weight:600;font-size:.95rem;display:flex;gap:9px;align-items:center;
+    transition:background .35s,color .35s}
+  .mock .banner.wait{background:var(--amber-bg);color:var(--amber)}
+  .mock .banner.done{background:var(--green-bg);color:var(--green)}
+  .mock .body{padding:14px;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+  .mock .body .who{font-weight:800;font-size:1.05rem}
+  .mock .body .med{color:var(--soft);font-size:.92rem}
+  .mock .bar{display:flex;gap:10px;padding:0 14px 14px;flex-wrap:wrap}
+  .btn{font:inherit;font-weight:800;border:0;border-radius:10px;padding:10px 18px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:8px;transition:transform .08s,filter .15s}
+  .btn:active{transform:translateY(1px)}
+  .btn:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+  .btn.primary{background:var(--teal);color:#fff}
+  .btn.primary[disabled]{opacity:.45;cursor:not-allowed}
+  .btn.ghost{background:transparent;color:var(--soft);border:1px solid var(--line);font-weight:700}
+  .demo .hint{margin:10px 2px 0;font-size:.86rem;color:var(--soft)}
+
+  /* numbers grid */
+  .nums{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:640px){.nums{grid-template-columns:1fr}}
+  .num{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;
+    box-shadow:var(--shadow);display:flex;gap:12px;align-items:flex-start}
+  .num .k{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:1.3rem}
+  .num.keep .k{background:var(--green-bg);border:1px solid var(--green-line)}
+  .num.skip .k{background:var(--paper);border:1px solid var(--line);filter:grayscale(.3)}
+  .num b{font-size:1rem}
+  .num.skip b{color:var(--soft)}
+  .num p{margin:3px 0 0;font-size:.9rem;color:var(--soft)}
+
+  /* callout */
+  .note{border-left:4px solid var(--amber);background:var(--amber-bg);color:var(--ink);
+    border-radius:0 12px 12px 0;padding:16px 18px;margin:0}
+  .note.blue{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 8%,var(--card))}
+  .note h4{margin:0 0 6px;font-size:1.02rem}
+  .note p{margin:0;color:var(--ink)}
+  .note.blue p{color:var(--ink)}
+
+  /* do / dont */
+  .dd{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:640px){.dd{grid-template-columns:1fr}}
+  .dd .col{border-radius:14px;padding:16px 18px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow)}
+  .dd .col h4{margin:0 0 10px;display:flex;align-items:center;gap:9px;font-size:1.05rem}
+  .dd ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+  .dd li{display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:.94rem;align-items:start}
+  .dd li i{font-style:normal}
+  .dd .do h4{color:var(--green)} .dd .dont h4{color:var(--red)}
+  .dd .do li i{color:var(--green)} .dd .dont li i{color:var(--red)}
+
+  footer{border-top:1px solid var(--line);margin-top:20px;padding:22px 0 46px;color:var(--soft);font-size:.86rem}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;align-items:center}
+
+  .toggle{position:fixed;top:14px;right:14px;z-index:9;background:rgba(255,255,255,.16);
+    color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:7px 12px;
+    font:inherit;font-size:.8rem;font-weight:700;cursor:pointer;backdrop-filter:blur(6px)}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+  @media print{.toggle,.demo .bar,.btn{display:none}header.top{box-shadow:none}body{background:#fff}}
+</style>
+</head>
+<body>
+<button class="toggle" id="themeBtn" type="button" aria-label="Switch light or dark">◐ Theme</button>
+
+<header class="top">
+  <div class="wrap">
+    <span class="badge">💊 Pharmacy guide · Hospital San Juan de Dios, Lunsar</span>
+    <h1>Giving medicines &amp; keeping stock — the whole job in two screens</h1>
+    <p>You only ever do two things in the pharmacy system: <strong>give a medicine a doctor ordered</strong>, and <strong>add stock when new medicines arrive</strong>. This guide shows exactly how.</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- HOW IT CONNECTS -->
+  <section aria-labelledby="s0">
+    <div class="eyebrow"><span class="n">◆</span> The big picture</div>
+    <h2 id="s0">Where a prescription comes from</h2>
+    <p class="lead">The doctor never touches the pharmacy system. Their order travels to you automatically. Your job is the last step: hand over the medicine and press one button.</p>
+    <div class="flow">
+      <div class="step"><div class="em">🩺</div><div class="who">Doctor</div><b>Orders the medicine</b><span>In Bahmni, during the patient consultation.</span></div>
+      <div class="step"><div class="em">➜</div><div class="who">Automatic</div><b>It arrives to you</b><span>The order appears by itself in <em>Petitions to dispense</em>.</span></div>
+      <div class="step"><div class="em">🤲</div><div class="who">You</div><b>Press “Dispense”</b><span>Give the medicine, press one green button.</span></div>
+      <div class="step"><div class="em">📦</div><div class="who">Automatic</div><b>Stock goes down</b><span>The system subtracts what you gave. Nothing else to do.</span></div>
+    </div>
+  </section>
+
+  <!-- TASK 1: DISPENSE -->
+  <section aria-labelledby="s1">
+    <div class="eyebrow"><span class="n">1</span> Task one</div>
+    <h2 id="s1">Give a medicine to a patient</h2>
+    <p class="lead">This is the everyday task. Each waiting prescription is called a <em>petition</em>.</p>
+
+    <div class="card">
+      <div class="hd">
+        <div class="icon">🤲</div>
+        <div><h3>Dispense a petition</h3><p>From opening the system to “Dispensed” — five steps.</p></div>
+      </div>
+      <ol class="steps">
+        <li><div><b>Open the pharmacy system</b> and sign in with the <kbd>pharmacy</kbd> account.<div class="sub">You land straight on the <b>Petitions to dispense</b> list — the medicines waiting to be given.</div></div></li>
+        <li><div><b>Click a line in the list</b> to open that patient’s petition.<div class="sub">You’ll see the patient’s name and the medicine(s) with the quantity ordered.</div></div></li>
+        <li><div><b>Check the banner at the top.</b> <span class="pill wait">⏳ Not dispensed yet</span><div class="sub">Amber means this medicine has <b>not</b> been given yet. Read the patient and the medicine to be sure they match what you’re handing over.</div></div></li>
+        <li><div><b>Give the medicine to the patient</b>, then press the green <span class="pill go">Dispense</span> button (top-left).<div class="sub">That single press records it <em>and</em> subtracts the amount from stock — you don’t touch stock separately.</div></div></li>
+        <li><div><b>Done.</b> The banner turns green <span class="pill done">✓ Dispensed</span> and the petition leaves your waiting list.<div class="sub">If you ever reopen it, the green banner is your proof it was already given.</div></div></li>
+      </ol>
+
+      <!-- interactive demo -->
+      <div class="demo">
+        <p class="tag">👆 Try it — press Dispense and watch the banner change</p>
+        <div class="mock" id="mock">
+          <div class="banner wait" id="mBanner">⏳ <span>Not dispensed yet — give the medicine, then press Dispense.</span></div>
+          <div class="body">
+            <span class="who">Afil Kamare</span>
+            <span class="med">💊 Nitroglycerin 0.5 mg — 56 tablets</span>
+          </div>
+          <div class="bar">
+            <button class="btn primary" id="dispenseBtn" type="button">🤲 Dispense</button>
+            <button class="btn ghost" id="resetBtn" type="button" hidden>↺ Show again</button>
+          </div>
+        </div>
+        <p class="hint" id="mHint">This is a practice example. Nothing here is saved.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TASK 2: ADD STOCK -->
+  <section aria-labelledby="s2">
+    <div class="eyebrow"><span class="n">2</span> Task two</div>
+    <h2 id="s2">Add stock when new medicines arrive</h2>
+    <p class="lead">When a delivery of medicines comes in, tell the system how many you now have. You type the <em>new total</em>, not how many you added.</p>
+
+    <div class="card">
+      <div class="hd">
+        <div class="icon">📦</div>
+        <div><h3>Update the amount in stock</h3><p>Open the medicine, type the new count, apply.</p></div>
+      </div>
+      <ol class="steps">
+        <li><div><b>Open</b> <span class="pill go">Medicine stock</span> and click the medicine you received.</div></li>
+        <li><div><b>Press</b> <kbd>Update Quantity</kbd> (top of the medicine page).<div class="sub">A short line appears showing the medicine and where it’s kept (WH/Pharmacy).</div></div></li>
+        <li><div><b>Type the new total</b> in the <b>Counted</b> box.<div class="sub">Example: you had 20 and 100 arrived → type <b>120</b> (the total now on the shelf), not 100.</div></div></li>
+        <li><div><b>Press</b> <kbd>Apply</kbd>. The <b>On Hand</b> number updates to the new total. Done.</div></li>
+      </ol>
+      <p class="note" style="margin:0 20px 20px"><b>Counting the shelf?</b> If you do a physical count and the number is different from the system, just type what you actually counted into <b>Counted</b> and press Apply — the system corrects itself.</p>
+    </div>
+  </section>
+
+  <!-- UNDERSTAND THE NUMBERS -->
+  <section aria-labelledby="s3">
+    <div class="eyebrow"><span class="n">3</span> Reading the screen</div>
+    <h2 id="s3">Which number is the real one?</h2>
+    <p class="lead">The medicine page shows several numbers. Only one matters to you — the rest are for the accountant. Here’s what to look at and what to ignore.</p>
+    <div class="nums">
+      <div class="num keep"><div class="k">✅</div><div><b>On Hand</b><p>The real amount you have on the shelf right now. <b>This is the only number you need.</b></p></div></div>
+      <div class="num skip"><div class="k">🚫</div><div><b>Forecasted</b><p>A future prediction. Ignore it.</p></div></div>
+      <div class="num skip"><div class="k">🚫</div><div><b>Actual Stock / Value</b><p>An accounting figure (often shows 0). Not your stock. Ignore it.</p></div></div>
+      <div class="num skip"><div class="k">🚫</div><div><b>In / Out, Reordering, Putaway</b><p>Warehouse tools you don’t need. Ignore them.</p></div></div>
+    </div>
+  </section>
+
+  <!-- IMPORTANT -->
+  <section aria-labelledby="s4">
+    <div class="eyebrow"><span class="n">!</span> Important to know</div>
+    <h2 id="s4">Two things that surprise people</h2>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="note">
+        <h4>🟠 The doctor’s screen does <em>not</em> change after you dispense</h4>
+        <p>In Bahmni the medicine keeps its orange mark even after you’ve given it. That orange only means “a medicine was ordered.” The place that shows “given” is the <b>pharmacy system</b> — the green <b>✓ Dispensed</b> banner. Trust the banner, not the colour in Bahmni.</p>
+      </div>
+      <div class="note blue">
+        <h4>💳 No prices, no invoices — for now</h4>
+        <p>You will not see any money, price, or invoice. In this first phase the pharmacy only <b>gives medicines and tracks stock</b>. Billing can be switched on later when the team is ready.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- DO / DONT -->
+  <section aria-labelledby="s5">
+    <div class="eyebrow"><span class="n">✓</span> Quick reference</div>
+    <h2 id="s5">Do this · not that</h2>
+    <div class="dd">
+      <div class="col do">
+        <h4>✔ Do</h4>
+        <ul>
+          <li><i>✔</i><span>Check the <b>patient name</b> and <b>medicine</b> before pressing Dispense.</span></li>
+          <li><i>✔</i><span>Press <b>Dispense</b> once — it records <em>and</em> lowers stock together.</span></li>
+          <li><i>✔</i><span>Trust <b>On Hand</b> for how much you have.</span></li>
+          <li><i>✔</i><span>When stock arrives, type the <b>new total</b> in Counted → Apply.</span></li>
+        </ul>
+      </div>
+      <div class="col dont">
+        <h4>✘ Don’t</h4>
+        <ul>
+          <li><i>✘</i><span>Don’t create a new order yourself — orders only come from the doctor in Bahmni.</span></li>
+          <li><i>✘</i><span>Don’t worry about prices, invoices, Forecasted or Actual Stock.</span></li>
+          <li><i>✘</i><span>Don’t type how many you <em>added</em> — type the <b>total</b> on the shelf.</span></li>
+          <li><i>✘</i><span>Don’t rely on the orange colour in Bahmni to know if it’s given.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Hospital San Juan de Dios · Lunsar — Pharmacy dispensing guide</span>
+    <span>If a screen asks you to sign in, use the <b>pharmacy</b> account.</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // theme toggle
+  var root=document.documentElement, btn=document.getElementById('themeBtn');
+  btn.addEventListener('click',function(){
+    var cur=root.getAttribute('data-theme');
+    if(!cur){ cur = matchMedia('(prefers-color-scheme:dark)').matches ? 'dark':'light'; }
+    root.setAttribute('data-theme', cur==='dark'?'light':'dark');
+  });
+
+  // interactive dispense demo
+  var banner=document.getElementById('mBanner'),
+      disp=document.getElementById('dispenseBtn'),
+      reset=document.getElementById('resetBtn'),
+      hint=document.getElementById('mHint');
+  disp.addEventListener('click',function(){
+    banner.className='banner done';
+    banner.innerHTML='✓ <span>Dispensed — the medicine was given and stock was reduced. Nothing more to do.</span>';
+    disp.setAttribute('disabled','');
+    reset.hidden=false;
+    hint.textContent='See how the banner turned green? That green ✓ is your proof it was dispensed.';
+  });
+  reset.addEventListener('click',function(){
+    banner.className='banner wait';
+    banner.innerHTML='⏳ <span>Not dispensed yet — give the medicine, then press Dispense.</span>';
+    disp.removeAttribute('disabled');
+    reset.hidden=true;
+    hint.textContent='This is a practice example. Nothing here is saved.';
+  });
+})();
+</script>
+</body>
+</html>

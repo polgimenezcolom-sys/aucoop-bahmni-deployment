@@ -2,6 +2,8 @@
 
 > **"Test and Treat"** — Lab results and medications flow digitally.
 
+> **Status (October 2026): open.** The laboratory (OpenELIS) is simplified by a migration and a style overlay; the pharmacy page over Odoo is built but not validated, and Odoo's other menus remain reachable; two defects are open (forms referring to concepts that exist only in the test database; orderable sets whose concept classes are not mapped to an order type). Thesis §8.3.4 and Appendix B.
+
 ## 🎯 Goal
 
 Integrate laboratory ordering/results and pharmacy management into the patient workflow established in Phase 1. Doctors can order lab tests from within a consultation, lab technicians process and report results digitally, and pharmacists dispense prescribed medications with automatic stock tracking.

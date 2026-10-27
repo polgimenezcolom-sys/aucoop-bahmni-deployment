@@ -45,11 +45,11 @@
          configuration/maintenance. 'lab' has is_admin='N' and its
          initial password is copied from 'admin' (change after first login).
          ============================================================ -->
-    <changeSet id="sjd-create-lab-minimal-2026" author="Pol">
+    <changeSet id="sjd-create-lab-minimal-2026" author="Pol" runOnChange="true">
         <preConditions onFail="MARK_RAN">
             <sqlCheck expectedResult="0">select count(*) from system_user where login_name='lab';</sqlCheck>
         </preConditions>
-        <comment>Create minimal 'lab' operator restricted to the 4 core lab functions</comment>
+        <comment>Create minimal 'lab' operator: results entry / validation / reports / dashboard only (NO Intake — cannot create samples; Bahmni is the only ordering path)</comment>
         <sql>
             INSERT INTO system_user (id, login_name, last_name, first_name, is_active, is_employee, lastupdated)
             VALUES (nextVal('system_user_seq'), 'lab', 'Technician', 'Lab', 'Y', 'Y', now());
@@ -63,7 +63,7 @@
             INSERT INTO system_user_role (system_user_id, role_id)
             SELECT su.id, sr.id
             FROM system_user su
-            JOIN system_role sr ON sr.name IN ('Validation', 'Intake', 'Results entry', 'Reports')
+            JOIN system_role sr ON sr.name IN ('Validation', 'Results entry', 'Reports', 'LabDashboard')
             WHERE su.login_name = 'lab';
         </sql>
     </changeSet>
@@ -78,9 +78,11 @@
          Home, Sample, Results, Result Validation, Reports (patient
          printout), Administration. NOTE: this affects all users incl.
          admin; admin reaches removed pages by direct URL if needed.
-         runAlways=true so it re-applies even if OpenELIS re-seeds menus.
+         runOnChange=true (Liquibase 1.9 has no runAlways) so later edits
+         re-apply cleanly instead of failing checksum validation. DELETE is
+         idempotent.
          ============================================================ -->
-    <changeSet id="sjd-trim-openelis-menu-2026" author="Pol" runAlways="true">
+    <changeSet id="sjd-trim-openelis-menu-2026" author="Pol" runOnChange="true">
         <comment>Remove clutter tabs + unwanted Reports sub-items from the OpenELIS menu</comment>
         <sql>
             DELETE FROM menu WHERE element_id IN (
@@ -89,9 +91,62 @@
               'menu_nonconformity',
               'blah', 'menu_upload',
               'menu_help',
+              'menu_results_status', 'menu_results_referredOut',
               'menu_reports_nonconformity', 'menu_reports_nonconformity_date', 'menu_reports_nonconformity_section',
               'menu_reports_aggregate', 'menu_reports_aggregate_all',
               'menu_reports_auditTrail');
+        </sql>
+    </changeSet>
+
+    <!-- ============================================================
+         SJD simplification (Phase 2): FLATTEN the remaining menu so a
+         low-IT lab tech never navigates more than one shallow level.
+           - Results: promote "By Patient" + "By Accession" directly under
+             Results and drop the "Search" grouping. The logbook row is KEPT
+             (OpenELIS MenuUtil hardcodes menu_results_logbook to attach the
+             test-section children — DELETING it NPEs menu rendering and locks
+             everyone out) and instead HIDDEN via custom-simplify.css.
+           - Validation: left exactly as OpenELIS ships it (MenuUtil also
+             manages this menu); it is already just "All Sections".
+           - Reports: becomes a one-click tab straight to the patient report
+             (menu_reports is NOT MenuUtil-managed, so this is safe).
+         runOnChange=true so edits re-apply without a checksum failure; every
+         statement is idempotent (guarded INSERT / conditional UPDATE).
+         ============================================================ -->
+    <changeSet id="sjd-flatten-openelis-menu-2026" author="Pol" runOnChange="true">
+        <comment>Flatten Results dropdown; keep+hide logbook; Reports one-click</comment>
+        <sql>
+            UPDATE menu SET parent_id=(SELECT id FROM menu WHERE element_id='menu_results'), presentation_order=1 WHERE element_id='menu_results_patient';
+            UPDATE menu SET parent_id=(SELECT id FROM menu WHERE element_id='menu_results'), presentation_order=2 WHERE element_id='menu_results_accession';
+            DELETE FROM menu WHERE element_id='menu_results_search';
+            INSERT INTO menu (id, parent_id, presentation_order, element_id, display_key)
+              SELECT 180, (SELECT id FROM menu WHERE element_id='menu_results'), 9, 'menu_results_logbook', 'banner.menu.results.logbook'
+              WHERE NOT EXISTS (SELECT 1 FROM menu WHERE element_id='menu_results_logbook');
+            UPDATE menu SET action_url='/ResultValidation.do?type=All+Sections&amp;test=' WHERE element_id='menu_resultvalidation';
+            DELETE FROM menu WHERE element_id='menu_resultvalidation_All';
+            UPDATE menu SET action_url='/Report.do?type=patient&amp;report=patientHaitiClinical' WHERE element_id='menu_reports';
+            DELETE FROM menu WHERE element_id IN ('menu_reports_status','menu_reports_status_patient');
+        </sql>
+    </changeSet>
+
+    <!-- ============================================================
+         SJD (Phase 2): assign the 'lab' operator to every real lab
+         section with full rights (view/assign/complete/release/cancel).
+         OpenELIS filters result-entry and validation by the user's
+         test-section assignments — without these, ordered tests show
+         "No appropriate tests were found". A small hospital's technician
+         works across all sections. runOnChange + guarded INSERT = safe.
+         ============================================================ -->
+    <changeSet id="sjd-labtech-sections-2026" author="Pol" runOnChange="true">
+        <comment>Assign 'lab' user to all real lab sections (needed for result entry/validation)</comment>
+        <sql>
+            INSERT INTO system_user_section (id, system_user_id, test_section_id, has_view, has_assign, has_complete, has_release, has_cancel)
+            SELECT nextVal('system_user_section_seq'), su.id, ts.id, 'Y','Y','Y','Y','Y'
+            FROM system_user su
+            CROSS JOIN test_section ts
+            WHERE su.login_name='lab'
+              AND ts.name IN ('Biochemistry Department','Haematology Lab Department','Microbiology Department','Serology Department','Pathology Department','Histopathology Department')
+              AND NOT EXISTS (SELECT 1 FROM system_user_section x WHERE x.system_user_id=su.id AND x.test_section_id=ts.id);
         </sql>
     </changeSet>
 </databaseChangeLog>

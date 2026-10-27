@@ -1,0 +1,152 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body>
+<title>OpenELIS: Before / After — SJD Simplification</title>
+<style>
+  :root{
+    --paper:#f2f5f4; --card:#fff; --ink:#182b27; --soft:#5b6f69; --line:#d8e2de;
+    --stock:#b3402a; --stock-soft:#f6e0db; --sjd:#0e7c6b; --sjd-soft:#d9ece8;
+    --bar:#0f6f60; --shadow:0 18px 50px rgba(24,43,39,.12); --r:16px;
+  }
+  @media (prefers-color-scheme:dark){:root{
+    --paper:#0e1917; --card:#16241f; --ink:#e8f2ef; --soft:#9db3ac; --line:#27453b;
+    --stock:#e0765f; --stock-soft:#3a1d15; --sjd:#37bda4; --sjd-soft:#123029;
+    --bar:#0f6f60; --shadow:0 18px 50px rgba(0,0,0,.4);}}
+  :root[data-theme="dark"]{
+    --paper:#0e1917; --card:#16241f; --ink:#e8f2ef; --soft:#9db3ac; --line:#27453b;
+    --stock:#e0765f; --stock-soft:#3a1d15; --sjd:#37bda4; --sjd-soft:#123029; --shadow:0 18px 50px rgba(0,0,0,.4);}
+  :root[data-theme="light"]{
+    --paper:#f2f5f4; --card:#fff; --ink:#182b27; --soft:#5b6f69; --line:#d8e2de;
+    --stock:#b3402a; --stock-soft:#f6e0db; --sjd:#0e7c6b; --sjd-soft:#d9ece8; --shadow:0 18px 50px rgba(24,43,39,.12);}
+  *{box-sizing:border-box} body{margin:0}
+  .wrap{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink);min-height:100vh;padding:clamp(16px,4vw,44px)}
+  .inner{max-width:900px;margin:0 auto}
+  .eyebrow{font-size:.78rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--sjd);margin:0 0 .4rem}
+  h1{font-size:clamp(1.7rem,4.6vw,2.7rem);margin:0 0 .4rem;font-weight:800;letter-spacing:-.02em;line-height:1.08;text-wrap:balance}
+  .lead{color:var(--soft);margin:0 0 1.6rem;max-width:62ch;line-height:1.5}
+
+  /* toggle */
+  .toggle{display:inline-flex;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:.3rem;gap:.3rem;margin-bottom:1.6rem}
+  .toggle button{font:inherit;font-weight:800;border:none;background:transparent;color:var(--soft);padding:.55rem 1.3rem;border-radius:999px;cursor:pointer;font-size:1rem}
+  .toggle button:focus-visible{outline:3px solid var(--sjd)}
+  .toggle button.on-stock{background:var(--stock);color:#fff}
+  .toggle button.on-sjd{background:var(--sjd);color:#fff}
+
+  /* browser mock */
+  .mock{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;margin-bottom:1.7rem}
+  .chrome{display:flex;align-items:center;gap:.45rem;padding:.6rem .9rem;border-bottom:1.5px solid var(--line)}
+  .dot{width:.65rem;height:.65rem;border-radius:50%;background:var(--line)}
+  .url{flex:1;background:var(--paper);border-radius:8px;padding:.3rem .8rem;font-size:.8rem;color:var(--soft);white-space:nowrap;overflow:hidden}
+  .menubar{background:var(--bar);padding:.55rem .7rem;display:flex;flex-wrap:wrap;gap:.35rem;min-height:2.6rem}
+  .tab{background:rgba(255,255,255,.92);color:#1c3d36;font-size:.8rem;font-weight:700;padding:.34rem .7rem;border-radius:6px;display:inline-flex;align-items:center;gap:.3rem}
+  .tab .car{font-size:.6rem;opacity:.55}
+  .mock .body{padding:1rem 1.1rem 1.2rem;min-height:9.5rem}
+  .cap{font-size:.85rem;color:var(--soft);margin:.1rem 0 .8rem}
+  .cap b{color:var(--ink)}
+  .tiles{display:flex;gap:.8rem;flex-wrap:wrap}
+  .tile{width:7.2rem;border:1.5px solid var(--line);border-radius:10px;padding:.6rem;text-align:center;font-weight:800;font-size:.85rem}
+  .tile .ph{height:3.1rem;border-radius:6px;background:linear-gradient(135deg,var(--sjd-soft),var(--line));margin-bottom:.45rem}
+  .tile.click{cursor:pointer;border-color:var(--sjd)}
+  .tile.click .ph{background:linear-gradient(135deg,var(--sjd-soft),var(--sjd))}
+  .tile small{display:block;font-weight:600;color:var(--soft);font-size:.68rem;margin-top:.2rem}
+  .dead{margin-top:.9rem;background:var(--stock-soft);color:var(--stock);font-weight:700;font-size:.85rem;padding:.55rem .8rem;border-radius:9px}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;margin-bottom:1.7rem}
+  @media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:1rem;text-align:center}
+  .stat .n{font-size:1.9rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .stat .from{color:var(--stock);text-decoration:line-through;font-weight:700;font-size:1rem;margin-right:.35rem}
+  .stat .to{color:var(--sjd)}
+  .stat .lbl{color:var(--soft);font-size:.8rem;font-weight:700;margin-top:.25rem;line-height:1.3}
+
+  /* why cards */
+  h2{font-size:1.25rem;margin:0 0 .8rem;letter-spacing:-.01em}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-bottom:1.6rem}
+  @media(max-width:640px){.cards{grid-template-columns:1fr}}
+  .cardx{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:1rem 1.05rem}
+  .cardx h3{margin:0 0 .3rem;font-size:.98rem}
+  .cardx p{margin:0;color:var(--soft);font-size:.88rem;line-height:1.5}
+  .cardx .pill{display:inline-block;font-size:.68rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;border-radius:999px;padding:.2rem .6rem;margin-bottom:.5rem;background:var(--sjd-soft);color:var(--sjd)}
+  .foot{color:var(--soft);font-size:.8rem;text-align:center;margin-top:1.6rem}
+</style>
+
+<div class="wrap"><div class="inner">
+  <p class="eyebrow">Hospital San Juan de Dios · Lunsar — Phase 2 (Laboratory)</p>
+  <h1>One lab system, two experiences</h1>
+  <p class="lead">OpenELIS as shipped with Bahmni vs. the SJD simplification — same software, zero source-code changes, all configuration. Toggle to compare what the lab technician actually sees.</p>
+
+  <div class="toggle" role="tablist" aria-label="Choose version">
+    <button id="bStock" class="on-stock" onclick="show('stock')">Stock — as downloaded</button>
+    <button id="bSjd" onclick="show('sjd')">SJD — simplified</button>
+  </div>
+
+  <!-- STOCK -->
+  <div class="mock" id="vStock">
+    <div class="chrome"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">https://hospital/openelis</span></div>
+    <div class="menubar">
+      <span class="tab">🏠</span><span class="tab">Lab Dashboard</span><span class="tab">Sample <span class="car">▾</span></span>
+      <span class="tab">Patient <span class="car">▾</span></span><span class="tab">Non Conformity</span>
+      <span class="tab">Results <span class="car">▾▾</span></span><span class="tab">Validation <span class="car">▾</span></span>
+      <span class="tab">Reports <span class="car">▾▾</span></span><span class="tab">Upload</span>
+      <span class="tab">Administration</span><span class="tab">Help</span>
+    </div>
+    <div class="body">
+      <p class="cap"><b>11 tabs, ~40 destinations, menus 3 levels deep.</b> Results→Enter alone fans out into six department logbooks. Every user sees everything — clicking most of it ends in an error page.</p>
+      <div class="tiles">
+        <div class="tile"><div class="ph"></div>Sample<small>not clickable</small></div>
+        <div class="tile"><div class="ph"></div>Patient<small>not clickable</small></div>
+        <div class="tile"><div class="ph"></div>Results<small>not clickable</small></div>
+        <div class="tile"><div class="ph"></div>Inventory<small>not clickable</small></div>
+        <div class="tile"><div class="ph"></div>Reports<small>not clickable</small></div>
+      </div>
+      <div class="dead">⚠ "You are not allow to access to this module." · orders arrive with no lab number · 94 tests can crash the order feed</div>
+    </div>
+  </div>
+
+  <!-- SJD -->
+  <div class="mock" id="vSjd" style="display:none">
+    <div class="chrome"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">https://hospital/openelis</span></div>
+    <div class="menubar">
+      <span class="tab">🏠</span>
+      <span class="tab">Results <span class="car">▾</span></span>
+      <span class="tab">Validation</span>
+      <span class="tab">Reports</span>
+    </div>
+    <div class="body">
+      <p class="cap"><b>4 tabs. One shallow dropdown. Every click works.</b> The technician's whole job — find, enter, validate, print — and nothing else. The admin account still sees the full product.</p>
+      <div class="tiles">
+        <div class="tile click"><div class="ph"></div>Sample<small>click → opens</small></div>
+        <div class="tile click"><div class="ph"></div>Results<small>click → opens</small></div>
+        <div class="tile click"><div class="ph"></div>Reports<small>click → opens</small></div>
+      </div>
+      <div class="dead" style="background:var(--sjd-soft);color:var(--sjd)">✓ every order arrives numbered &amp; ready · no order can crash the sync · Bahmni is the only ordering path</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="n"><span class="from">11</span><span class="to">5</span></div><div class="lbl">top-level tabs</div></div>
+    <div class="stat"><div class="n"><span class="from">~40</span><span class="to">7</span></div><div class="lbl">clickable destinations</div></div>
+    <div class="stat"><div class="n"><span class="from">94</span><span class="to">0</span></div><div class="lbl">tests that could crash the sync</div></div>
+    <div class="stat"><div class="n"><span class="from">0%</span><span class="to">100%</span></div><div class="lbl">orders arriving ready to work</div></div>
+  </div>
+
+  <h2>How — without touching the code</h2>
+  <div class="cards">
+    <div class="cardx"><span class="pill">Hide, don't delete</span><h3>Menu trimmed in the database</h3><p>OpenELIS draws its menu from a table. Version-controlled migrations remove the clutter rows and flatten the rest — re-applied automatically on every deploy.</p></div>
+    <div class="cardx"><span class="pill">Per-user, not global</span><h3>Operator vs. admin views</h3><p>A tiny CSS/JS overlay, injected at container start, hides admin screens from technicians only. The full product stays intact behind the admin login.</p></div>
+    <div class="cardx"><span class="pill">Fail-safe integration</span><h3>Orders can't get lost</h3><p>A database trigger numbers every incoming sample; every test is guaranteed a sample type. The Bahmni→lab sync physically cannot crash on an order.</p></div>
+    <div class="cardx"><span class="pill">One source of truth</span><h3>Bahmni is the only way to order</h3><p>Manual sample creation is blocked, so every test in the lab exists in the patient record and the hospital's reports. Nothing happens off the books.</p></div>
+  </div>
+
+  <p class="foot">0 lines of OpenELIS source modified · every change is a config file in the deployment repository · fully reversible</p>
+</div></div>
+
+<script>
+function show(which){
+  var stock = which==='stock';
+  document.getElementById('vStock').style.display = stock?'':'none';
+  document.getElementById('vSjd').style.display = stock?'none':'';
+  document.getElementById('bStock').className = stock?'on-stock':'';
+  document.getElementById('bSjd').className = stock?'':'on-sjd';
+}
+</script>
+</body></html>

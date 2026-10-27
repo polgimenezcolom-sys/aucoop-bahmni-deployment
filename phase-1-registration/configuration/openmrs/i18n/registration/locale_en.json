@@ -1,4 +1,8 @@
 {
+  "_comment_sjd_error_overrides": "SJD plain-language overrides for registration error toasts (shown via translate). Config-only: hard-refresh, no restart.",
+  "VISIT_OF_THIS_PATIENT_AT_SAME_LOCATION_EXISTS": "This patient already has an open visit in this unit. Open them from the Active list to continue it, or close that visit before starting a new one.",
+  "NO_LOCATION_TAGGED_TO_VISIT_LOCATION": "This login location can't start visits yet. Please tell IT to tag the hospital as a Visit Location.",
+
   "REGISTRATION_SEARCH_CONFIG_KEY": "S<u>e</u>arch",
   "REGISTRATION_CREATE_NEW_CONFIG_KEY":"Create <u>N</u>ew",
   "REGISTRATION_SEARCH_CONFIG_ACCESS_KEY": "e",

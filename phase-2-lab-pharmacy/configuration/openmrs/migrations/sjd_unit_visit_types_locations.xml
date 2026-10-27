@@ -130,6 +130,28 @@
         </sql>
     </changeSet>
 
+    <changeSet id="sjd-unit-location-laboratory" author="Pol">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM location WHERE uuid='d3a7b21c-9e64-4f18-8b5a-2c6e1f0a7d93'</sqlCheck>
+        </preConditions>
+        <comment>Create Laboratory login location</comment>
+        <sql>
+            INSERT INTO location (name, creator, date_created, uuid, parent_location) VALUES ('Laboratory', 1, NOW(), 'd3a7b21c-9e64-4f18-8b5a-2c6e1f0a7d93', (SELECT location_id FROM (SELECT location_id FROM location WHERE uuid='72636eba-29bf-4d6c-97c4-4b04d87a95b5') t));
+            INSERT INTO location_tag_map (location_id, location_tag_id) SELECT l.location_id, lt.location_tag_id FROM location l JOIN location_tag lt ON lt.name='Login Location' WHERE l.uuid='d3a7b21c-9e64-4f18-8b5a-2c6e1f0a7d93';
+        </sql>
+    </changeSet>
+
+    <changeSet id="sjd-unit-location-pharmacy" author="Pol">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM location WHERE uuid='e5c1f83a-2b47-4d96-9a0e-7f3c8b1d5e42'</sqlCheck>
+        </preConditions>
+        <comment>Create Pharmacy login location</comment>
+        <sql>
+            INSERT INTO location (name, creator, date_created, uuid, parent_location) VALUES ('Pharmacy', 1, NOW(), 'e5c1f83a-2b47-4d96-9a0e-7f3c8b1d5e42', (SELECT location_id FROM (SELECT location_id FROM location WHERE uuid='72636eba-29bf-4d6c-97c4-4b04d87a95b5') t));
+            INSERT INTO location_tag_map (location_id, location_tag_id) SELECT l.location_id, lt.location_tag_id FROM location l JOIN location_tag lt ON lt.name='Login Location' WHERE l.uuid='e5c1f83a-2b47-4d96-9a0e-7f3c8b1d5e42';
+        </sql>
+    </changeSet>
+
     <changeSet id="sjd-unit-queue-gp-opd" author="Pol" runOnChange="true">
         <comment>Worklist query for the OPD unit tab (emrapi.sqlSearch.unitQueueOPD)</comment>
         <sql>INSERT INTO global_property (property, property_value, description, uuid) VALUES ('emrapi.sqlSearch.unitQueueOPD', 'SELECT DISTINCT pi.identifier AS identifier, concat(pn.given_name, '' '', pn.family_name) AS name, p.gender AS gender, p.uuid AS uuid, p.birthdate AS date_of_birth, v.uuid AS activeVisitUuid, v.date_started AS date_started FROM patient pat JOIN person p ON p.person_id = pat.patient_id AND p.voided = 0 JOIN person_name pn ON pn.person_id = pat.patient_id AND pn.voided = 0 AND pn.preferred = 1 JOIN patient_identifier pi ON pi.patient_id = pat.patient_id AND pi.voided = 0 AND pi.preferred = 1 JOIN visit v ON v.patient_id = pat.patient_id AND v.voided = 0 AND v.date_stopped IS NULL JOIN visit_type vt ON vt.visit_type_id = v.visit_type_id AND vt.name = ''OPD'' ORDER BY v.date_started DESC', 'Unit worklist: patients with an open visit of type OPD', UUID()) ON DUPLICATE KEY UPDATE property_value=VALUES(property_value), description=VALUES(description);</sql>

@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Error &amp; Message Reference — SJD Hospital</title>
+<style>
+  :root{
+    --paper:#eef3f1; --card:#ffffff; --ink:#15302b; --ink-soft:#51665f;
+    --brand:#0e7c6b; --brand-soft:#d6ebe6; --brand-ink:#0a5a4e;
+    --warn:#b9791a; --warn-soft:#f4e6cc; --line:#d3e0db;
+    --code-bg:#f3f6f5; --shadow:0 18px 50px rgba(21,48,43,.10);
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --paper:#0d1815; --card:#152420; --ink:#e9f3f0; --ink-soft:#9fb4ae;
+      --brand:#33bda6; --brand-soft:#123029; --brand-ink:#8fe0d2;
+      --warn:#e6b752; --warn-soft:#33260f; --line:#26382f;
+      --code-bg:#0f1d19; --shadow:0 18px 50px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:"Segoe UI Rounded","SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:var(--paper); color:var(--ink); -webkit-font-smoothing:antialiased; line-height:1.6;
+  }
+  .wrap{max-width:860px; margin:0 auto; padding:clamp(18px,4vw,44px)}
+  .topbar{display:flex; align-items:center; gap:.8rem; flex-wrap:wrap; margin-bottom:1.4rem}
+  .back{
+    display:inline-flex; align-items:center; gap:.4rem; text-decoration:none; font-weight:700; font-size:.9rem;
+    background:var(--card); border:1.5px solid var(--line); color:var(--ink); padding:.5rem .85rem; border-radius:999px;
+  }
+  .back:hover{border-color:var(--brand); color:var(--brand)}
+  .admin-banner{
+    background:var(--warn-soft); border:1.5px solid var(--warn); color:var(--warn);
+    border-radius:12px; padding:.7rem 1rem; font-weight:700; font-size:.92rem; margin-bottom:1.6rem;
+  }
+  h1{font-size:clamp(1.7rem,4.5vw,2.5rem); line-height:1.1; letter-spacing:-.02em; margin:.2rem 0 1rem}
+  h2{font-size:1.5rem; margin:2.2rem 0 .6rem; padding-top:1rem; border-top:1.5px solid var(--line); letter-spacing:-.01em}
+  h3{font-size:1.18rem; margin:1.6rem 0 .4rem; color:var(--brand-ink)}
+  a{color:var(--brand)}
+  blockquote{
+    margin:1.2rem 0; padding:.8rem 1.1rem; background:var(--brand-soft); color:var(--brand-ink);
+    border-left:4px solid var(--brand); border-radius:0 10px 10px 0;
+  }
+  blockquote p{margin:.4rem 0}
+  code{background:var(--code-bg); padding:.12rem .4rem; border-radius:6px; font-size:.88em;
+    font-family:"Cascadia Code",Consolas,"Courier New",monospace; word-break:break-word}
+  pre{background:var(--code-bg); border:1.5px solid var(--line); border-radius:12px; padding:1rem;
+    overflow-x:auto; margin:1rem 0}
+  pre code{background:none; padding:0; font-size:.85rem; white-space:pre}
+  .tablewrap{overflow-x:auto}
+  table{border-collapse:collapse; width:100%; margin:1.2rem 0; font-size:.92rem; min-width:520px}
+  th,td{border:1.5px solid var(--line); padding:.55rem .7rem; text-align:left; vertical-align:top}
+  th{background:var(--brand-soft); color:var(--brand-ink); font-weight:800}
+  hr{border:none; border-top:1.5px solid var(--line); margin:2rem 0}
+  ul,ol{padding-left:1.4rem}
+  li{margin:.3rem 0}
+  .foot{margin-top:3rem; padding-top:1.3rem; border-top:1.5px solid var(--line); color:var(--ink-soft); font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="back" href="../index.html">&larr; Help Center</a>
+  </div>
+  <div class="admin-banner">&#128295; For IT / Admin &mdash; technical reference (docker commands, logs). Front-line staff: use the <a href="bahmni-message-helper.html" style="color:inherit;text-decoration:underline">Message Helper</a> instead.</div>
+<h1 id="bahmni-error-message-reference-sjd-deployment">Bahmni Error &amp; Message Reference — SJD Deployment</h1>
+<blockquote>
+<p>A living catalogue of the error messages Bahmni can show at St John of God Hospital, what each
+one <strong>means</strong>, whether it is the <strong>user's</strong> mistake or a <strong>system/config</strong> problem, and <strong>how to
+resolve it</strong>. Written for a low-IT setting: start at <a href="#0-first-response-to-any-error">§0 First response</a>,
+find your message below, follow the fix.</p>
+<p><strong>Two versions, one content:</strong> this Markdown is the <strong>full technical source</strong> (for you, the thesis,
+and IT — it includes docker commands and log-reading). A <strong>staff-facing interactive version</strong> — a
+searchable, plain-language web page with a traffic-light system and <em>no</em> technical internals — is
+published as an Artifact ("Bahmni Message Helper"); see <code>PROGRESS.md</code> (2026-07-21) for the link.
+Keep the two in sync when you add an error.</p>
+</blockquote>
+<h2 id="how-to-read-this">How to read this</h2>
+<ul>
+<li><strong>There is no single official Bahmni "error catalogue."</strong> Messages come from four different
+  systems — OpenMRS (EMR core), the Bahmni modules (bahmnicore/emrapi), OpenELIS (lab) and Odoo
+  (pharmacy) — and are scattered across the wiki, the OpenMRS Talk forum and source code. This
+  document collects the ones that matter for <strong>this</strong> deployment. It is expected to <strong>grow</strong>: when a
+  new error appears, diagnose it with <a href="#3-how-to-diagnose-a-new-error">§3</a>, then add an entry.</li>
+<li><strong>Confidence tag on every entry:</strong></li>
+<li>✅ <strong>Verified here</strong> — seen in this deployment and the cause/fix confirmed.</li>
+<li>🔎 <strong>Found in code</strong> — the message/key exists in the Bahmni app source we inspected; cause is
+    understood, exact trigger may vary.</li>
+<li>📖 <strong>Known Bahmni error</strong> — documented on the wiki or reported by the community; not (yet) hit here.</li>
+<li><strong>Category:</strong> 🙋 <strong>User</strong> (a user action caused it; a <em>different action</em> fixes it) vs 🛠 <strong>System/Config</strong>
+  (data, configuration or infrastructure; an <strong>admin</strong> must fix it).</li>
+</ul>
+<hr />
+<h2 id="0-first-response-to-any-error">0. First response to ANY error</h2>
+<p>Before looking anything up:</p>
+<ol>
+<li><strong>Read the message and click <code>Copy Error</code></strong> (the red pop-up has this button). The short text is
+   usually a generic <em>key</em>, not the real cause.</li>
+<li><strong>The real cause is in the server log, not the screen.</strong> For anything that fails on <em>save</em> or
+   <em>load</em>, look at OpenMRS:</li>
+</ol>
+<pre><code>docker logs bahmni-standard-openmrs-1 --since 5m 2&gt;&amp;1 | grep -iE &quot;error|exception|warn&quot; | tail -40</code></pre>
+<p>Other services: <code>bahmni-standard-proxy-1</code> (HTTP/routing), <code>bahmni-standard-openelis-1</code> (lab),
+   <code>bahmni-standard-odoo-1</code> (pharmacy).
+3. <strong>Hard-refresh first (<code>Ctrl+F5</code>).</strong> A large share of "it's broken" reports are just the browser
+   serving a <strong>cached</strong> config file after a change. No restart needed for config-only changes.
+4. <strong>Just restarted? Wait.</strong> OpenMRS takes <strong>3–12 minutes</strong> to boot; during that time every page
+   shows connection/<code>502</code>/<code>503</code> errors. That is normal — see <a href="#25-connection-errors-right-after-a-restart">§2.5</a>.</p>
+<hr />
+<h2 id="1-user-errors">1. User errors 🙋</h2>
+<p><em>Caused by what was selected/entered. The system is working; the fix is a different action.</em></p>
+<h3 id="11-ordertypecannotdetermine">1.1 <code>Order.type.cannot.determine</code> ✅ 🙋</h3>
+<ul>
+<li><strong>Where:</strong> Clinical → <strong>Orders</strong> (lab tests) or <strong>Medications</strong>, on <strong>Save</strong>.</li>
+<li><strong>Why:</strong> A selected order points at a concept whose <em>class</em> isn't mapped to any order type, so
+  OpenMRS can't decide what kind of order it is. In this deployment the "All Orderables" list (full
+  CIEL catalogue) exposes <strong>result-component tiles</strong> — e.g. <em>Type of organism, Antibiotic tested,
+  Specimen source, Temperature (C), Fresh frozen plasma</em> — that look like tests but are class
+  <code>Question</code>/<code>Finding</code>/<code>Misc</code>. Clicking one poisons the save.</li>
+<li><strong>Key trap:</strong> Bahmni saves the <strong>whole consultation in one transaction</strong>. One bad order makes
+  <em>every</em> save fail — even adding a perfectly valid drug (e.g. omeprazole). It looks like the good
+  item failed; it didn't.</li>
+<li><strong>How to fix (user):</strong> Click OK → <strong>deselect the odd/non-test tiles</strong> (or discard the consultation
+  and start fresh) → order only real tests/panels (CBC, malaria, urine panels, etc.) → Save.</li>
+<li><strong>Permanent fix (admin):</strong> trim SJD's orderable menu so result-components aren't clickable, <em>or</em>
+  map the leaked classes to "Lab Order". See <code>PROGRESS.md</code> (2026-07-20) — fix pending.</li>
+</ul>
+<h3 id="12-the-requested-information-does-not-exist">1.2 <code>The requested information does not exist</code> ✅🔎 🙋/🛠</h3>
+<ul>
+<li><strong>Where:</strong> A red pop-up, or a blank/404 page. Seen here when a patient tile linked to
+  <code>…/patient/**null**/dashboard</code>.</li>
+<li><strong>Why:</strong> The URL is missing a valid id (patient/encounter/visit) — the server was asked for a record
+  that doesn't exist. Common causes: (a) a custom worklist query didn't return the <code>uuid</code> column, so
+  the link built <code>…/null/…</code> (✅ fixed here — see <code>PROGRESS.md</code>); (b) a stale bookmark/link to a
+  deleted record; (c) at the <strong>login/home</strong> page, a broken <code>bahmni_config</code> path or OpenMRS still
+  starting (📖 community-reported as a 404 on config).</li>
+<li><strong>How to fix:</strong> Go <strong>Home</strong> and re-open the patient from search. If it happens for <em>everyone</em> on a
+  specific screen, it's a config/data problem for an admin (check the id in the URL isn't <code>null</code>,
+  check the referenced record exists, hard-refresh).</li>
+</ul>
+<h3 id="13-active-visit-of-this-patient-at-the-same-location-already-exists">1.3 <code>Active visit of this patient at the same location already exists</code> 🔎 🙋</h3>
+<ul>
+<li><em>(message key <code>VISIT_OF_THIS_PATIENT_AT_SAME_LOCATION_EXISTS</code>, found in the registration app)</em></li>
+<li><strong>Where:</strong> Registration, when starting a visit.</li>
+<li><strong>Why:</strong> The patient already has an <strong>open visit</strong> at that unit/location; Bahmni allows only one.</li>
+<li><strong>How to fix:</strong> Find the patient (they'll show under <strong>Active</strong>), continue that visit, or <strong>close</strong>
+  the existing visit before starting a new one. (With our unit model, "location" = the unit.)</li>
+</ul>
+<h3 id="14-no-location-tagged-as-visit-location">1.4 <code>No location tagged as visit location</code> 🔎 🛠→🙋</h3>
+<ul>
+<li><em>(message key <code>NO_LOCATION_TAGGED_TO_VISIT_LOCATION</code>, found in the registration app)</em></li>
+<li><strong>Where:</strong> Registration, on starting a visit.</li>
+<li><strong>Why:</strong> The login location has no ancestor tagged <strong>"Visit Location"</strong>, so the visit can't be
+  placed. Usually a location-setup gap.</li>
+<li><strong>How to fix (admin):</strong> ensure the facility ("St John of God Hospital") carries the <strong>Visit
+  Location</strong> tag and each unit sits under it (see <code>locations.csv</code>). Then log in again.</li>
+</ul>
+<h3 id="15-field-validation-errors-eg-should-be-a-valid-sierra-leone-phone-number-810-digits">1.5 Field validation errors (e.g. <em>"Should be a valid Sierra Leone phone number (8–10 digits)"</em>) ✅ 🙋</h3>
+<ul>
+<li><strong>Where:</strong> Registration, on Save.</li>
+<li><strong>Why:</strong> A field failed a rule defined in <code>openmrs/apps/registration/app.json</code> /
+  <code>fieldValidation.js</code> (phone pattern, name characters, address min length, mandatory last name…).</li>
+<li><strong>How to fix (user):</strong> correct the highlighted field to match the rule. The message states the rule.</li>
+</ul>
+<h3 id="16-duplicate-already-used-patient-identifier">1.6 Duplicate / already-used patient identifier 📖 🙋</h3>
+<ul>
+<li><strong>Where:</strong> Registration, on Save, when typing an ID manually.</li>
+<li><strong>Why:</strong> The identifier is already assigned to another patient.</li>
+<li><strong>How to fix:</strong> search for the existing patient instead of re-registering, or let Bahmni
+  auto-generate the ID (don't tick "Enter ID").</li>
+</ul>
+<h3 id="17-session-expired-you-are-not-logged-in">1.7 Session expired / "You are not logged in" 📖 🙋</h3>
+<ul>
+<li><strong>Why:</strong> Inactivity timeout, or OpenMRS restarted underneath an open tab.</li>
+<li><strong>How to fix:</strong> log in again (the current unsaved screen may be lost — re-enter it).</li>
+</ul>
+<hr />
+<h2 id="2-system-configuration-errors">2. System / configuration errors 🛠</h2>
+<p><em>Data, configuration or infrastructure. A user action won't fix it; an admin must.</em></p>
+<h3 id="21-an-error-has-occurred-on-the-server-information-not-saved-there-was-an-unexpected-issue-on-the-server-please-try-again">2.1 <code>An error has occurred on the server. Information not saved.</code> / <code>There was an unexpected issue on the server. Please try again.</code> ✅ 🛠</h3>
+<ul>
+<li><strong>Where:</strong> Clinical, on saving an observation form or ordering.</li>
+<li><strong>Why (this deployment):</strong> a <code>NullPointerException</code> in
+  <code>ObsMapper.mapObservationProperties</code> — a form references a <strong>concept UUID that doesn't exist</strong> in
+  the OpenMRS DB (an un-imported CIEL concept or an un-created coded answer), so the concept resolves
+  to <code>null</code>. The 18 SJD forms reference ~170 concept UUIDs; any missing one triggers this.</li>
+<li><strong>How to fix (admin):</strong> read the OpenMRS log for the failing concept, create the missing concept
+  (and export it to masterdata CSV for reproducibility). See <code>PROGRESS.md</code> (2026-07-14).</li>
+<li><strong>Note:</strong> this is a <em>generic</em> 500 message — the same text can wrap <strong>any</strong> server exception, so
+  always confirm the real cause in the log before assuming it's the concept issue.</li>
+</ul>
+<h3 id="22-search-tabs-dashboard-items-showing-object-object">2.2 Search tabs / dashboard items showing <code>[object Object] (...)</code> ✅ 🛠</h3>
+<ul>
+<li><strong>Where:</strong> Clinical patient-search tabs (and any custom extension label).</li>
+<li><strong>Why:</strong> A custom <code>org.bahmni.patient.search</code> extension has no readable title — the clinical app
+  drops the top-level <code>label</code>, and its <code>titleTranslate</code> filter only reads
+  <code>translationKey | dashboardName | title | label | display</code> from <code>extensionParams</code>.</li>
+<li><strong>How to fix:</strong> add <code>"display": "&lt;Tab Name&gt;"</code> inside the extension's <code>extensionParams</code> (fixed here
+  for all unit tabs + Pharmacy Queue; see <code>PROGRESS.md</code>).</li>
+</ul>
+<h3 id="23-file-not-found-observationsaddercurrentmonthoftreatmentgroovy-benign">2.3 <code>File not found …/observationsAdder/CurrentMonthOfTreatment.groovy</code> ✅ 🛠 (benign)</h3>
+<ul>
+<li><strong>Where:</strong> OpenMRS log, around consultation load/save.</li>
+<li><strong>Why:</strong> Bahmni tries to run an optional obs-calculation Groovy script that this config doesn't
+  ship. It is a <strong>leftover from the default config</strong> and is <strong>non-blocking</strong> — it does <em>not</em> cause a
+  failed save on its own (it often appears next to a real error and gets blamed by mistake).</li>
+<li><strong>How to fix:</strong> ignore it, or add an empty placeholder script to silence the log line.</li>
+</ul>
+<h3 id="24-config-change-doesnt-appear">2.4 Config change doesn't appear ✅ 🛠→🙋</h3>
+<ul>
+<li><strong>Why:</strong> Bahmni serves <code>extension.json</code>/<code>dashboard.json</code>/<code>app.json</code> etc. from <code>bahmni_config</code>, and
+  browsers cache them aggressively. Custom JS (e.g. <code>fieldValidation.js</code>) is cached too.</li>
+<li><strong>How to fix:</strong> <strong>hard-refresh (<code>Ctrl+F5</code>)</strong>. No Docker restart is needed for config-only files
+  (they're bind-mounted). <em>Exception:</em> masterdata (visit types, locations, global properties) and
+  <code>emrapi.sqlSearch.*</code> queries need an <strong>OpenMRS restart</strong> — see <a href="#25-connection-errors-right-after-a-restart">§2.5</a>
+  and the cache note in <code>PROGRESS.md</code> (2026-07-20).</li>
+</ul>
+<h3 id="25-connection-errors-right-after-a-restart-expected">2.5 Connection errors right after a restart ✅ 🛠 (expected)</h3>
+<ul>
+<li><strong>Symptom:</strong> <code>502</code>/<code>503</code>, "connection refused", blank pages for several minutes after
+  <code>docker restart bahmni-standard-openmrs-1</code>.</li>
+<li><strong>Why:</strong> OpenMRS cold start = Spring context + Liquibase + ~40 modules + Lucene search-index
+  rebuild = <strong>3–12 min</strong> (observed ~26 min once, with a large search-index rebuild).</li>
+<li><strong>How to fix:</strong> wait. Confirm readiness:</li>
+</ul>
+<pre><code>docker logs bahmni-standard-openmrs-1 --tail 5      # look for &quot;Server startup in … ms&quot; / &quot;Done refreshing Context&quot;
+curl -sk -o /dev/null -w &quot;%{http_code}\n&quot; https://localhost/openmrs/ws/rest/v1/session   # 200 = up</code></pre>
+<h3 id="26-orders-tab-errors-due-to-request-header-too-large">2.6 Orders tab errors due to <strong>request header too large</strong> 📖 🛠</h3>
+<ul>
+<li><strong>Symptom:</strong> Errors (often on opening the <strong>Orders</strong> tab); OpenMRS log shows
+  <code>java.lang.IllegalArgumentException: Request header is too large</code> / <code>Error parsing HTTP request header</code>.
+  Frequently caused by browser add-ons injecting large headers.</li>
+<li><strong>How to fix:</strong> first test in <strong>incognito</strong> (no add-ons) to confirm. If that's it, either disable the
+  offending extension, or raise Tomcat's limit inside the OpenMRS container — add
+  <code>maxHttpHeaderSize="65536"</code> to the <strong>un-commented</strong> <code>&lt;Connector port="8080" …&gt;</code> in
+  <code>/usr/local/tomcat/conf/server.xml</code>, then restart the container. <em>(Bahmni Common Troubleshooting Guide.)</em></li>
+</ul>
+<h3 id="27-very-slow-saves-general-lag">2.7 Very slow saves / general lag 📖 🛠</h3>
+<ul>
+<li><strong>Cause reported by community:</strong> global property <code>search.caseSensitiveDatabaseStringComparison</code> set
+  to <code>TRUE</code>.</li>
+<li><strong>How to fix:</strong> set it to <code>FALSE</code> and restart OpenMRS. <em>(OpenMRS Talk.)</em></li>
+</ul>
+<h3 id="28-registration-save-fails-on-an-address-not-in-the-hierarchy">2.8 Registration save fails on an <strong>address not in the hierarchy</strong> 📖 🛠/🙋</h3>
+<ul>
+<li><strong>Why:</strong> A typed address value doesn't exist in the configured address hierarchy (stricter with
+  Bahmni Connect / offline).</li>
+<li><strong>How to fix:</strong> pick an address from the autocomplete, or add the value to the address hierarchy
+  masterdata. <em>(OpenMRS Talk.)</em></li>
+</ul>
+<h3 id="211-prescribed-drug-doesnt-reach-the-pharmacy-odoo">2.11 Prescribed drug doesn't reach the pharmacy (Odoo) 🛠</h3>
+<ul>
+<li><strong>Why:</strong> the <code>odoo-connect</code> atomfeed sync isn't running or the <code>emrsync</code> Odoo user/credentials are
+  wrong. No error may show in the EMR — the order just never appears in Odoo.</li>
+<li><strong>How to fix:</strong> check <code>docker logs bahmni-standard-odoo-connect-1</code> and the <code>ODOO_ATOMFEED_USER</code>/
+  <code>PASSWORD</code> in <code>.env</code>. <em>(See <code>project_handoff.md</code>.)</em></li>
+</ul>
+<h3 id="212-404-on-a-service-patient-documents-implementer-interface-after-switching-phases-high-relevance">2.12 <code>404</code> on a service (patient documents, implementer-interface…) after switching phases 📖 🛠 ⚠️ HIGH RELEVANCE</h3>
+<ul>
+<li><strong>Symptom:</strong> After a <code>docker compose up -d</code> (e.g. <strong>switching phase 1 ↔ phase 2</strong> via <code>CONFIG_VOLUME</code>,
+  which recreates containers), some Bahmni service returns <strong>404 / not found</strong>, or pages that worked
+  before now error.</li>
+<li><strong>Why:</strong> recreated containers get <strong>new internal IPs</strong>, and the <code>proxy</code> service is still pointing at
+  the old ones, so it can't route the request.</li>
+<li><strong>How to fix:</strong> <code>docker compose restart proxy</code> (run from the <code>bahmni-standard</code> folder). Worth doing
+  <strong>every time</strong> you switch phases. <em>(Bahmni Common Troubleshooting Guide.)</em></li>
+</ul>
+<h3 id="213-the-openmrs-service-is-currently-unavailable-on-the-bahmni-login-page">2.13 <code>The OpenMRS service is currently unavailable</code> on the Bahmni login page 📖 🛠→🙋</h3>
+<ul>
+<li><strong>Why:</strong> usually OpenMRS isn't up yet, <strong>or</strong> a first-time cookie/cache issue in the browser.</li>
+<li><strong>How to fix:</strong> open <code>https://localhost/openmrs/</code>, log into the OpenMRS admin UI once (e.g.
+  <code>&lt;ADMIN_USER&gt;</code>/<code>&lt;ADMIN_PW&gt;</code>), log out, then reload the Bahmni login page. If it persists, clear
+  cookies/cache or use <strong>incognito</strong> to confirm it's a browser-cache issue. <em>(Bahmni Common Troubleshooting Guide.)</em></li>
+</ul>
+<h3 id="214-everything-is-up-but-enteringsaving-data-errors">2.14 Everything is up, but <strong>entering/saving data</strong> errors 📖 🛠</h3>
+<ul>
+<li><strong>Why:</strong> the OpenMRS <strong>search index</strong> wasn't built (a one-time setup step; also relevant after a
+  fresh DB or a Lucene reset).</li>
+<li><strong>How to fix:</strong> rebuild the search index in OpenMRS (Admin → <em>Manage Search Index</em>, or the
+  documented setup step). Note the index also rebuilds automatically during the 3–12 min startup
+  (<a href="#25-connection-errors-right-after-a-restart">§2.5</a>). <em>(Bahmni Common Troubleshooting Guide.)</em></li>
+</ul>
+<h3 id="215-first-csv-upload-in-admin-shows-there-was-an-issue-in-the-server-please-try-again-benign">2.15 First CSV upload in Admin shows <code>There was an issue in the server. Please try again.</code> 📖 🛠 (benign)</h3>
+<ul>
+<li><strong>Symptom:</strong> On a fresh instance, the first masterdata/CSV upload's <em>status</em> call returns 500 with
+  this message, whether or not the import actually worked.</li>
+<li><strong>Why:</strong> a MySQL <code>Zero Date value Prohibited</code> exception on empty/null datetime fields (the JDBC
+  connector's default <code>zeroDateTimeBehavior</code>).</li>
+<li><strong>How to fix:</strong> click <strong>refresh</strong> — the real statuses then display; and/or set the DB connector's
+  <code>zeroDateTimeBehavior</code> to <code>convertToNull</code>. <em>(Bahmni Common Troubleshooting Guide.)</em></li>
+</ul>
+<hr />
+<h2 id="3-how-to-diagnose-a-new-error">3. How to diagnose a NEW error</h2>
+<p>When the message isn't in this document:</p>
+<ol>
+<li><strong>Capture it:</strong> click <code>Copy Error</code>; note the exact text and the <strong>URL</strong> in the address bar (a
+   <code>null</code>/missing id there is often the whole story).</li>
+<li><strong>Read the server log</strong> while reproducing:</li>
+</ol>
+<pre><code>docker logs bahmni-standard-openmrs-1 --since 3m 2&gt;&amp;1 | grep -iE &quot;error|exception&quot; -A15 | tail -60</code></pre>
+<p>The <strong>stack trace</strong> names the class and often the concept/record at fault.
+3. <strong>Turn on debug</strong> for the suspect area when the log is too quiet (OpenMRS ships at <code>warn</code>). Set the
+   <code>log.level</code> global property via REST, reproduce, then <strong>set it back</strong>:</p>
+<pre><code># find the setting&#x27;s uuid
+curl -sk -u &lt;ADMIN_USER&gt;:&lt;ADMIN_PW&gt; &quot;https://localhost/openmrs/ws/rest/v1/systemsetting?q=log.level&amp;v=default&quot;
+# raise it (example: order service), then POST {&quot;value&quot;:&quot;...&quot;} to /systemsetting/&lt;uuid&gt;
+#   debug:  org.openmrs.api:warn,org.openmrs.api.impl.OrderServiceImpl:debug
+#   restore: org.openmrs.api:warn</code></pre>
+<ol start="4">
+<li><strong>Common root causes to check:</strong> referenced <strong>concept exists</strong> and its <strong>class is mapped</strong> (orders);
+   the <strong>record id</strong> in the URL is real; <strong>hard-refresh</strong> for config; <strong>isolate</strong> with an incognito
+   window (rules out browser add-ons); confirm OpenMRS finished <strong>starting</strong>.</li>
+<li><strong>Add the finding here</strong> with a confidence tag, and log it in <code>PROGRESS.md</code>.</li>
+</ol>
+<hr />
+<h2 id="4-message-improvements-prevent-reword">4. Message improvements — prevent &amp; reword</h2>
+<p>Approach for every error: <strong>(1) prevent</strong> it where config can make it impossible; <strong>(2) reword</strong> the
+message via i18n where it can still legitimately happen; <strong>(3)</strong> leave true catch-alls to <a href="#3-how-to-diagnose-a-new-error">§3</a>.</p>
+<p><strong>Mechanism (verified):</strong> server error toasts render through <code>{{error.value | translate}}</code>
+(<code>common/ui-helper/messages.html</code>), and Bahmni <strong>merges</strong> <code>bahmni_config/openmrs/i18n/&lt;app&gt;/locale_en.json</code>
+over the bundled translations. So adding a key <strong>equal to the raw message</strong> replaces the displayed text.
+Config-only — hard-refresh, no restart. (localStorage may cache locales; an empty-cache reload guarantees it.)</p>
+<p><strong>Reworded (live, both phases):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Raw message / key</th>
+<th>i18n file</th>
+<th>Now reads (plain language)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Order.type.cannot.determine</code></td>
+<td><code>i18n/clinical/locale_en.json</code></td>
+<td>"One of the selected items can't be ordered as a test or medicine. Remove any unusual (non-test) item… then Save again."</td>
+</tr>
+<tr>
+<td><code>VISIT_OF_THIS_PATIENT_AT_SAME_LOCATION_EXISTS</code></td>
+<td><code>i18n/registration/locale_en.json</code></td>
+<td>"This patient already has an open visit in this unit. Open them from the Active list…"</td>
+</tr>
+<tr>
+<td><code>NO_LOCATION_TAGGED_TO_VISIT_LOCATION</code></td>
+<td><code>i18n/registration/locale_en.json</code></td>
+<td>"This login location can't start visits yet. Please tell IT…"</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Prevention pending:</strong>
+- <code>Order.type.cannot.determine</code> — the <em>real</em> fix removes the non-test tiles from the orderable menu so
+  they can't be picked at all (see <a href="#11-ordertypecannotdetermine">§1.1</a>). Needs SJD's real lab-test list,
+  or a decision to prune the unused CIEL panels (arterial blood gas, TB culture/smear/drug-sensitivity,
+  antibiotic susceptibility). Until then, the reworded message above covers it.</p>
+<p><strong>Not reworded on purpose:</strong> generic catch-alls such as <em>"An error has occurred on the server.
+Information not saved."</em> wrap many different causes — a specific wording would mislead. Diagnose via §3.</p>
+<h2 id="5-sources-maintenance">5. Sources &amp; maintenance</h2>
+<p>This document is maintained alongside the deployment. Add new entries as they're diagnosed; keep the
+confidence tags honest (don't upgrade 📖/🔎 to ✅ until confirmed on this instance).</p>
+<p>Primary references (community/official — treat as leads, verify against our instance):
+- Bahmni Wiki — <a href="https://bahmni.atlassian.net/wiki/spaces/BAH/pages/3119710209/Common+Troubleshooting+Guide">Common Troubleshooting Guide</a>
+  — <em>read in full and incorporated</em> (items §2.6, §2.12–§2.15 come from here, updated Apr 2025)
+- Bahmni Wiki — <a href="https://bahmni.atlassian.net/wiki/spaces/BAH/pages/71860313/Troubleshooting+Installation+Issues">Troubleshooting Installation Issues</a>
+- Bahmni — <a href="https://www.bahmni.org/faq">Other FAQ</a>
+- OpenMRS Talk — <a href="https://talk.openmrs.org/t/the-requested-information-does-not-exist/13112">The requested information does not exist</a>
+- OpenMRS Talk — <a href="https://talk.openmrs.org/t/bahmni-emr-requested-information-error/11734">requested information error (long thread)</a>
+- OpenMRS Talk — <a href="https://talk.openmrs.org/t/how-to-solve-the-requested-information-does-not-exist-error-at-bahmni-home/45912">"requested information does not exist" at Bahmni Home</a>
+- OpenMRS Talk — <a href="https://talk.openmrs.org/t/null-error-message-from-bahmni-clinical-module/16043">Null error message from Bahmni Clinical Module</a>
+- OpenMRS Talk — <a href="https://talk.openmrs.org/t/saving-consultation-and-opening-patient-dashboard-takes-huge-time-and-throws-error-on-bahmni-emr-frontend/32680">Slow consultation save / dashboard</a></p>
+<p>In-repo companions: <code>PROGRESS.md</code> (chronological fixes with verification), <code>docs/project_handoff.md</code>
+(architecture, known issues), <code>DECISIONS.md</code> (why choices were made).</p>
+  <div class="foot">SJD Hospital &middot; Bahmni Help Center. Admin credentials are redacted in this copy; the full technical version lives in the project <code>docs/</code> folder.</div>
+</div>
+<script>
+  document.querySelectorAll('table').forEach(function(t){
+    if(!t.parentElement.classList.contains('tablewrap')){
+      var w=document.createElement('div'); w.className='tablewrap';
+      t.parentNode.insertBefore(w,t); w.appendChild(t);
+    }
+  });
+</script>
+</body>
+</html>

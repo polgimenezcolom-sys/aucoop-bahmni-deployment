@@ -75,17 +75,17 @@ COMPOSE_PROFILES=emr,openelis,reports,bahmni-mart,metabase,odoo
 ### Key Credentials
 | System | Username | Password |
 |---|---|---|
-| Bahmni EMR | `superman` | `Admin123` |
-| Odoo 16 | `emrsync` | `Admin123` |
-| OpenELIS | `atomfeed` | `AdminadMIN*` |
-| Metabase | `admin@mybahmni.org` | `Admin@123` |
-| MySQL root | `root` | `adminAdmin!123` |
+| Bahmni EMR | `superman` | [default — see .env; change before real use] |
+| Odoo 16 | `emrsync` | [default — see .env; change before real use] |
+| OpenELIS | `atomfeed` | [default — see .env; change before real use] |
+| Metabase | `admin@mybahmni.org` | [default — see .env; change before real use] |
+| MySQL root | `root` | [default — see .env; change before real use] |
 
 ### Odoo Sync User (`emrsync`)
 A dedicated user was created in Odoo for the atomfeed sync pipeline. The `.env` variables are:
 ```env
 ODOO_ATOMFEED_USER=emrsync
-ODOO_ATOMFEED_PASSWORD=Admin123
+ODOO_ATOMFEED_PASSWORD=<set in .env, not in this document>
 ```
 
 ---

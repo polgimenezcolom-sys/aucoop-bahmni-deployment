@@ -4,6 +4,172 @@
 > meaningful change; the thesis-writer and reviewers read it to stay in sync.
 > Entry format: `## YYYY-MM-DD — <title>` then: what changed · files touched · phase · verification · status.
 
+## 2026-07-24 — Odoo pharmacy round-2 clarity pass + dispensing guide + "stay in Odoo" decision
+- **Trigger:** Pol tested as the pharmacy user and was confused (screenshots): couldn't tell if an
+  order was dispensed ("Quotation" vs "Sales Order" jargon), "Actual Stock=0" vs "On Hand=250",
+  Forecasted/In-Out overlap, and whether Bahmni's orange changes after dispensing (it does NOT —
+  no dispense-status feedback loop Bahmni←Odoo). Stock math was actually CORRECT (the −56 dispense +
+  adjustments net to the shown On Hand); the confusion was UI clutter, not bugs.
+- **Strategic decision (Pol's call, I concurred):** DON'T build a separate custom dispensing app —
+  it would make the hospital depend on us. **Stay in Odoo** (open-source, community-maintained, scales
+  to accounting/HR later, all changes data-only SQL so upgrades just re-apply and plain Odoo still
+  works). Push Odoo simplification + a guide instead; keep a thin removable custom screen only as a
+  documented fallback if training still isn't enough.
+- **Round-2 changes (all in `configuration/odoo/sjd-simplify-pharmacy-inapp.sql`, §8/§11):**
+  1. **Plain-language status banner** on the petition form (answers "is it dispensed?"): amber
+     "⏳ Not dispensed yet — press Dispense" when draft/sent; green "✓ Dispensed — stock reduced"
+     when sale/done. Driven by `attrs` on `state`. **This is the big win.**
+  2. **Update-Quantity screen trimmed** to Location · Product · On Hand · **Counted** · Apply (hid
+     Difference / Scheduled Date / User) via a group-scoped inherit of
+     `stock.view_stock_quant_tree_inventory_editable`.
+  3. Removed the leftover **Send by Email** on draft orders (one of two send buttons hides reliably).
+- **Dropped as too fragile:** hiding the product-form stock smart buttons (Actual Stock/Forecasted/
+  In-Out/Reordering/Putaway). Buttons added by deeply-nested module views can't be reliably targeted
+  from a root-inheriting view — a bad xpath there **broke the whole medicine form** (get_views raised),
+  so I removed that view. Covered in the guide instead ("use only On Hand + Update Quantity; ignore
+  the rest"). Same root cause as the o2m-tree gotcha: [[odoo-o2m-inline-tree-inheritance]].
+- **Known cosmetic leftover:** the second "Send by Email" button (shows only on already-dispensed
+  orders) resists attributes/replace/hasclass/`[@class]` — left as-is; the green ✓ banner makes status
+  obvious so it's non-confusing.
+- **NEW deliverable — visual dispensing guide:** `docs/pharmacy-dispensing-guide.html` — self-contained,
+  offline, theme-aware, print-friendly, SJD-blue/teal. Explains the whole job in two screens (dispense
+  a petition; add stock via Update Quantity), an interactive "press Dispense → banner turns green" demo,
+  a "which number is real" section (On Hand = truth; ignore Forecasted/Actual Stock/In-Out), the two
+  gotchas (Bahmni orange never changes; no prices this phase), and a do/don't card. Can drop into the
+  Help Center (`openmrs/apps/help`) for in-Bahmni offline access — TODO if wanted.
+- **Verified (JSON-RPC as pharmacy):** banners render for both states; Update-Quantity keeps Counted,
+  drops Difference/Date/User; product + petition forms load without error; dispense still works,
+  stock decrements, no invoice. Fresh draft petition **S00008** still waiting for Pol to click through.
+- **Files:** `configuration/odoo/sjd-simplify-pharmacy-inapp.sql`, `docs/pharmacy-dispensing-guide.html`.
+- **Status:** ✅ round-2 + guide done, verified; ⏳ Pol to try S00008 in real Chrome + review the guide;
+  decide later whether to wire the guide into the Help Center.
+
+## 2026-07-23 (pm) — Odoo pharmacy: radical in-app simplification to TWO screens (dispensing only)
+- **Goal (Pol):** the `pharmacy` operator does exactly two things — (A) **Petitions to dispense**:
+  open a synced prescription, press ONE button ("Dispense") → stock drops; (B) **Medicine stock**:
+  see quantities + top up via "Update Quantity" on hand. No prices/taxes/invoices/balances/chatter.
+  Billing DELIBERATELY OFF this phase (re-enable later).
+- **Key realisation:** the Bahmni→Odoo bridge delivers each prescription as a **sale order**, and
+  *confirming it already decrements stock* (delivery auto-validates via `bahmni_sale.
+  is_delivery_automated`). So nothing was rebuilt — we hid the shop and turned off the money side.
+- **All done in `configuration/odoo/sjd-simplify-pharmacy-inapp.sql`** (rewritten; data-only,
+  idempotent, re-runnable, view archs refreshed each run; xmlids under module `sjd`):
+  1. **Petitions list** opens on the draft filter; pharmacy lands there at login; granted Sales/"All
+     Documents" so it can SEE emrsync-owned orders; CREATE revoked (Bahmni is the only order source).
+  2. **Dispense button works for a non-admin** — three hidden bahmni_sale bugs fixed by config: (a)
+     `validate_delivery()` reads a config param without sudo → granted ir.config_parameter READ fenced
+     by a record rule to 5 harmless workflow keys; (b) auto-email delivery reminder crashed (no SMTP)
+     → stripped that group + gave the operator a placeholder sender; (c) **billing off**: set
+     `bahmni_sale.is_invoice_automated=''` (EMPTY — the code tests `bool(get_param(...))` and
+     `bool('False')` is TRUE in Python, so 'False' never disabled it!).
+  3. **Form decluttered** (inheriting view scoped to a new **"SJD Pharmacy"** group so admin keeps the
+     full form): only the Dispense button in the header (renamed from Confirm); hidden = pricelist,
+     payment terms, shop, validity, partner village, care setting, provider, the whole totals/
+     outstanding-balance/discount footer, Optional-Products + Other-Info tabs, Invoices/Preview smart
+     buttons, and the chatter panel. Medicine line now shows only **Medicine · Description · Quantity ·
+     Delivered · UoM** (price/tax/subtotal/batch/expiry/invoiced columns removed).
+  4. **Stock-in** = "Update Quantity" on hand. That path is server-hard-gated to Inventory/Admin
+     (`stock_quant._apply_inventory`), so pharmacy was granted **Inventory manager**; the extra
+     Inventory menus that exposes are locked to the System group.
+  5. **Menus** cut to the two screens + plain labels: Sales→**Petitions to dispense**, Inventory→
+     **Medicine stock → Medicines**. Hidden (System-only): Sales Orders/Customers/To-Invoice/Products,
+     Inventory Overview/Operations/Configuration/Reporting/Lots, Invoicing app.
+- **⚠️ Out-of-repo compose change (like the OpenELIS command):** the Odoo image boots
+  `odoo -u all -i <modules>`, which **re-imports all module data every boot and REVERTS these SQL
+  changes** (this is why "Discuss came back" last session). Pinned `bahmni-standard/docker-compose.yml`
+  `odoo` service to `command: ["odoo","-d","odoo"]` (no `-u all`) → boots in ~90s not ~10min and
+  changes persist. **After a real image upgrade:** boot once with the image's original `-u all -i ...`
+  command, then re-apply BOTH sjd SQL files.
+- **Gotcha (view inheritance):** you CANNOT hide inline one2many tree columns from the parent form via
+  `position="attributes"`/`column_invisible` (silently skipped) — use `position="replace"` on
+  `//field[@name='order_line']/tree/field[@name='X']` (verified with an isolated test view).
+- **Verified end-to-end as `pharmacy` via JSON-RPC** (in-app browser can't render Odoo's OWL client):
+  menus = 2 screens; list trimmed + create blocked; **dispensed S00002 → delivery done → stock
+  decremented → NO invoice created**; **stock-in**: set counted=250 + apply → on-hand 250. Final form
+  arch parsed: all financial blocks + chatter gone, only Dispense button, line = 5 clean columns.
+- **Files:** `phase-2-lab-pharmacy/configuration/odoo/sjd-simplify-pharmacy-inapp.sql` (rewritten),
+  `D:\Bahmni\bahmni-docker\bahmni-standard\docker-compose.yml` (odoo `command:`).
+- **Note for Pol:** verification dispensed the 2 test petitions (S00002/S00003), so the Petitions list
+  is currently empty — order a drug in Bahmni for a test patient to see a fresh petition + the Dispense
+  button (or ask me to reset one). Some synthetic test stock was seeded. 2 historical invoices remain
+  (pre-billing-off) but pharmacy never sees the Invoicing app. **TODO:** update the users doc Odoo row
+  (pharmacy/PharmacyUnit2026 + "billing off this phase" note); re-enable-billing recipe is in the SQL §6.
+- **Status:** ✅ config done, version-controlled, verified end-to-end; ⏳ Pol's visual check in real Chrome.
+
+## 2026-07-23 — Added Laboratory + Pharmacy as login locations
+- **What:** Added two login locations — **Laboratory** (`d3a7b21c-9e64-4f18-8b5a-2c6e1f0a7d93`) and
+  **Pharmacy** (`e5c1f83a-2b47-4d96-9a0e-7f3c8b1d5e42`) — under the St John of God Hospital facility,
+  tagged `Login Location`. The login-location dropdown now lists 11: ANC and Triage, Dental, Emergency,
+  General Ward, Laboratory, Maternity, OPD, Paediatrics, Pharmacy, Registration Desk, Theatre.
+- **Applied live via SQL** (no restart — login locations are fetched fresh at each login; just reload the
+  login page). Same idempotent pattern as the other SJD units.
+- **Files (phase-1 AND phase-2, kept identical):** `masterdata/.../locations/locations.csv` (2 rows) and
+  `openmrs/migrations/sjd_unit_visit_types_locations.xml` (changesets `sjd-unit-location-laboratory` /
+  `-pharmacy`, guarded by uuid preconditions). XML re-validated.
+- **Status:** ✅ live + version-controlled both phases; verified in DB (login-location query returns all 11).
+
+## 2026-07-23 — Odoo pharmacy: app-level simplification + Pharmacy hub landing page
+- **Done:** pharmacy user (login `pharmacy`, pwd set to PharmacyUnit2026 via passlib hash) sees only
+  Sales+Inventory (clutter menus admin-only via ir_ui_menu_group_rel; Discuss/Apps/Tests deactivated
+  outright); stripped Technical Features/Multi Currencies from user. All in
+  `configuration/odoo/sjd-simplify-pharmacy.sql`. Bahmni Pharmacy tile now opens a 3-button hub
+  (`openmrs/apps/pharmacy/index.html`): Receive orders (action 435), Dispense (332), Check stock (344).
+  Deep links verified: quotations opens correctly.
+- **NEXT SESSION (in-app simplification, Pol confirmed the pain points):**
+  1. DELETE the demo quotations REF0001-0010 (fake customers) — most of the visual noise.
+  2. Default filter for quotations = DRAFT prescriptions (currently "Today Quotations" hides S00002/3!)
+     — bake filter into the hub deep link (action context) or a saved default filter.
+  3. Remove manual create (NEW) on sale.order for pharmacy (single ordering path, like lab Intake).
+  4. Inherited LIST VIEW for pharmacy group hiding columns: Outstanding Balance, Discount Account
+     Head, Care Setting, Partner Village, Activities, Salesperson.
+  5. Hide Sales submenus To Invoice/Products for pharmacy; consider same inside Inventory.
+  6. Update users doc: Odoo row pharmacy/PharmacyUnit2026 (+admin escape hatch). Walk full dispense
+     loop S00003 -> confirm -> validate delivery -> stock decrement. Also: user reported Discuss still
+     visible in an OLD session — confirm gone after fresh login; messaging systray icon = cosmetic leftover.
+- **Status:** ✅ app-level + hub done; ⏳ in-app trim next.
+
+## 2026-07-22 — Thesis deliverable: Stock vs SJD OpenELIS comparison (annex doc + presentation visual)
+- **What:** Two-document comparison of OpenELIS as shipped with Bahmni vs the SJD simplification.
+  (1) **Written annex** `docs/openelis-stock-vs-sjd-comparison.md` (+ copy in TFM/4_Deployment/Bahmni/):
+  design constraints, full side-by-side table, mechanism-by-mechanism change list, honest problems/
+  lessons section, quantified metrics (11→5 tabs, ~40→7 destinations, 94→0 crash-capable tests,
+  0→100% orders ready), reversal/evolution procedure. Suggested placement: condensed summary+table in
+  §4.3, full doc as annex. (2) **Presentation visual** — interactive before/after toggle (browser
+  mockups of both menu bars, stat cards, "how without code" cards): artifact
+  https://claude.ai/code/artifact/8691a820-9b6e-4f8f-a5d3-415ba969995e + standalone
+  `docs/openelis-before-after-visual.html` (+ TFM copy `OpenELIS_Before_After_Visual.html`).
+- **Status:** ✅ both delivered; screenshots of the real UIs can replace the mockups in slides later.
+
+## 2026-07-22 — Bahmni<->OpenELIS lab loop made to work + crash-proofed (accession, sections, block manual)
+- **Context:** orders synced to OpenELIS but were invisible/unworkable. Root causes found & fixed:
+  1. **No accession numbers** — the sync never numbers samples; OpenELIS keys result-entry off the
+     accession, so un-numbered samples show "No appropriate tests were found". Fix: BEFORE INSERT trigger
+     auto-numbers any sample without one (`openelis/custom/sjd-auto-accession.sql`). Results still flow
+     back to Bahmni. Applied live + backfilled.
+  2. **`lab` user had no test-section assignments** — OpenELIS hides tests outside your sections. Fix:
+     assigned `lab` to all 6 sections (liquibase changeSet `sjd-labtech-sections-2026`, runOnChange).
+  3. **Sync crash (NPE)** — `GroupBySampleTypeFeedProcessor` reads sample type from OpenELIS
+     `sampletype_test` (verified by decompiling the WAR class); ~94 CIEL tests had none → NPE →
+     half-created sample, no accession. Fix (foolproof, upgrade-safe): give EVERY test a default sample
+     type (`openelis/custom/sjd-crashproof-sampletypes.sql`). No order can crash the sync now.
+  4. **Block manual sample creation** — removed the `Intake` role from `lab` + hid the Sample tab
+     (`custom-simplify.css`), so Bahmni is the ONLY ordering path (else lab-created tests bypass Bahmni
+     records/reports). Also granted `lab` the `LabDashboard` *access* (menu tab still hidden) to kill the
+     post-login "not allowed" banner. All in liquibase changeSet `sjd-create-lab-minimal-2026` (now
+     runOnChange; roles = Validation/Results entry/Reports/LabDashboard, NO Intake).
+- **Design note (per Pol's constraints):** all fixes are data/config-driven, version-controlled,
+  idempotent & re-runnable; NO edits to OpenELIS source/WAR, so upgrades don't conflict. plpgsql trigger +
+  bulk data kept OUT of liquibase.xml (Liquibase 1.9.5 mishandles `$$`/would crash-loop) — shipped as
+  documented `.sql` files to run on install/after a major upgrade.
+- **Dashboard:** Bahmni "Lab Results" widget now shows FULL history (all accessions, collapsible) instead
+  of latest-only (`openmrs/apps/clinical/dashboard.json`).
+- **OPEN — Step 3 (UI polish, non-urgent now):** curate the doctor's orderable lab menu from the full
+  ~600-test CIEL catalog down to SJD's ~20 real tests. Crash-proofing already removed the DANGER, so this
+  is purely doctor-side clutter reduction. Do via version-controlled masterdata CSVs (`labTest_specimen_
+  mapping.csv` etc.) + a masterdata reload — a careful op best done as focused work.
+- **Status:** ✅ end-to-end lab loop works (order in Bahmni -> auto-accession -> result entry -> validate
+  -> back to Bahmni), crash-proof, manual-creation blocked; ⏳ Step 3 orderables curation pending.
+
 ## 2026-07-21 — C (reword half): cryptic error toasts now plain-language via i18n (mechanism verified)
 - **Verified mechanism:** server error toasts render via `{{error.value | translate}}`
   (`common/ui-helper/messages.html`), and Bahmni **merges** `bahmni_config/openmrs/i18n/<app>/locale_en.json`
@@ -300,12 +466,12 @@
   menu/code hacking. Superuser `admin` (is_admin=Y) left fully powered as the escape hatch; `user`
   (106, 8 roles) left as-is. Applied live (system_user id 123).
 - **Credentials:** Account named **`lab`** to match the Bahmni "Lab User" login (doc: `👤 Bahmni
-  Application Users.docx`, now in `TFM/4_Deployment/Bahmni/`). Target password **`LabUnit2026!`**
-  (the doc's `LabUnit2026` + `!`, because OpenELIS's HAITI complexity policy requires a special char
+  Application Users.docx`, now in `TFM/4_Deployment/Bahmni/`). Target password **`[redacted]`**
+  (the doc's `[redacted]` + `!`, because OpenELIS's HAITI complexity policy requires a special char
   from `*$#!`). Password hashing is base64(MD5(salt+pw)) with an un-recovered salt, so it can't be
   set via SQL — must be set once via the OpenELIS Admin UI (policy-compliant). Until then `lab` logs
   in with the admin password (copied hash placeholder). Doc's service-credentials table updated to
-  `lab`/`LabUnit2026!` (+ kept an admin/superuser row); timestamped backup saved alongside.
+  `lab`/`[redacted]` (+ kept an admin/superuser row); timestamped backup saved alongside.
 - **Files:** `phase-2-lab-pharmacy/configuration/openelis/migrations/liquibase.xml` (idempotent
   changeSet, joins roles by name, MARK_RAN precondition; TODO: after password is set via UI, read the
   real hash and bake the literal into the login_user insert for full reproducibility).

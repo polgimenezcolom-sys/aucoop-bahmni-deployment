@@ -7,7 +7,7 @@
 	"loginPage": {
 		"logo": "/bahmni_config/openmrs/apps/home/sjd-logo.svg",
 		"showHeaderText": true,
-		"showTitleText": true
+		"showTitleText": false
 	},
 	"helpLink": {
 		"url": "https://github.com/polgimenezcolom-sys/aucoop-bahmni-deployment"

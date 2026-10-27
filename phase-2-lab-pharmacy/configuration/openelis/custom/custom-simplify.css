@@ -1,0 +1,39 @@
+/* =====================================================================
+   SJD OpenELIS simplification overlay  (Phase 2, Hospital San Juan de Dios)
+   ---------------------------------------------------------------------
+   Hides UI surfaces that the DB `menu` table cannot reach, to keep the
+   lab-technician view down to the 4-verb loop (receive / enter / validate /
+   print). Injected into the served openElisCore.css at container start
+   (see the `command:` hook on the openelis service in docker-compose).
+
+   Selectors are intentionally resilient:
+     - home tiles targeted by IMAGE NAME (survives column reordering)
+     - menu tab targeted by the id MenuUtil emits: <a id="menu_xxx">
+     - :has() is used (supported by the Chrome browsers used at SJD)
+   ===================================================================== */
+
+/* --- Home landing tiles (static homeMenuContents.jsp) ----------------
+   Keep Sample / Results / Reports; hide the irrelevant Patient + Inventory. */
+td:has(> img[src*="mainPatient"]),
+td:has(> img[src*="mainInventory"]) { display: none !important; }
+
+/* --- Results dropdown: hide the logbook / "Enter by department" entry ------
+   The menu_results_logbook row is KEPT in the DB (OpenELIS MenuUtil hardcodes
+   it — deleting it crashes menu rendering), but result entry at SJD is By
+   Patient / By Accession, so the per-department logbook branch is hidden. */
+li:has(> a#menu_results_logbook) { display: none !important; }
+
+/* --- Per-user hiding of the Administration tab ------------------------
+   'oe-operator' is added by custom-simplify.js for every user who is NOT
+   the OpenELIS superuser ("Open ELIS"). Admin keeps the full menu; lab
+   operators never see Administration (removes the "not allowed" dead-end). */
+body.oe-operator li:has(> a#menu_administration),
+body.oe-operator a#menu_administration { display: none !important; }
+
+/* --- Block manual sample creation for operators -----------------------
+   Bahmni must be the ONLY place a test is ordered (so every test is on the
+   patient record + reports). The Sample/"Add Sample" screen would let a tech
+   create a test that never existed in Bahmni, so it is hidden for operators.
+   The 'Intake' role is also removed from the lab user (permission-level block). */
+body.oe-operator li:has(> a#menu_sample),
+body.oe-operator a#menu_sample { display: none !important; }

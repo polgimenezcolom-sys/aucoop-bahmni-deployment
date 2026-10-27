@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bahmni Help Center — SJD Hospital</title>
+<style>
+  :root{
+    --paper:#eef3f1; --card:#ffffff; --ink:#15302b; --ink-soft:#51665f;
+    --brand:#0e7c6b; --brand-soft:#d6ebe6; --brand-ink:#0a5a4e;
+    --accent:#2f6fb0; --accent-soft:#dbe8f5;
+    --warn:#b9791a; --warn-soft:#f4e6cc;
+    --line:#d3e0db; --shadow:0 18px 50px rgba(21,48,43,.10);
+    --r:18px;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --paper:#0d1815; --card:#152420; --ink:#e9f3f0; --ink-soft:#9fb4ae;
+      --brand:#33bda6; --brand-soft:#123029; --brand-ink:#8fe0d2;
+      --accent:#6fa9e2; --accent-soft:#122536;
+      --warn:#e6b752; --warn-soft:#33260f;
+      --line:#26382f; --shadow:0 18px 50px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#0d1815; --card:#152420; --ink:#e9f3f0; --ink-soft:#9fb4ae;
+    --brand:#33bda6; --brand-soft:#123029; --brand-ink:#8fe0d2;
+    --accent:#6fa9e2; --accent-soft:#122536; --warn:#e6b752; --warn-soft:#33260f;
+    --line:#26382f; --shadow:0 18px 50px rgba(0,0,0,.35);
+  }
+  :root[data-theme="light"]{
+    --paper:#eef3f1; --card:#ffffff; --ink:#15302b; --ink-soft:#51665f;
+    --brand:#0e7c6b; --brand-soft:#d6ebe6; --brand-ink:#0a5a4e;
+    --accent:#2f6fb0; --accent-soft:#dbe8f5; --warn:#b9791a; --warn-soft:#f4e6cc;
+    --line:#d3e0db; --shadow:0 18px 50px rgba(21,48,43,.10);
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:"Segoe UI Rounded","SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:var(--paper); color:var(--ink); -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit}
+  .wrap{max-width:960px; margin:0 auto; padding:clamp(18px,4vw,40px)}
+
+  /* ---------- top bar ---------- */
+  .topbar{display:flex; align-items:center; gap:.8rem; flex-wrap:wrap; margin-bottom:1.6rem}
+  .brand{display:flex; align-items:center; gap:.7rem; margin-right:auto; cursor:pointer}
+  .brand .mark{
+    width:44px; height:44px; border-radius:13px; display:grid; place-items:center;
+    background:var(--brand); color:#fff; font-size:1.4rem; box-shadow:0 8px 18px -8px var(--brand);
+  }
+  .brand b{font-size:1.06rem; font-weight:800; letter-spacing:-.01em; display:block; line-height:1.1}
+  .brand span{font-size:.78rem; color:var(--ink-soft)}
+  .pillbtn{
+    display:inline-flex; align-items:center; gap:.4rem; cursor:pointer; user-select:none;
+    background:var(--card); color:var(--ink); border:1.5px solid var(--line); font:inherit;
+    font-weight:700; font-size:.86rem; padding:.5rem .8rem; border-radius:999px; transition:.15s;
+  }
+  .pillbtn:hover{border-color:var(--brand); color:var(--brand)}
+  .langseg{display:inline-flex; background:var(--card); border:1.5px solid var(--line); border-radius:999px; padding:3px}
+  .langseg button{
+    border:none; background:transparent; font:inherit; font-weight:800; font-size:.82rem;
+    padding:.36rem .72rem; border-radius:999px; cursor:pointer; color:var(--ink-soft);
+  }
+  .langseg button.on{background:var(--brand); color:#fff}
+
+  /* ---------- hero ---------- */
+  .eyebrow{font-size:.78rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--brand); margin:0 0 .5rem}
+  h1{font-size:clamp(1.8rem,5vw,2.7rem); line-height:1.05; margin:0 0 .5rem; font-weight:800; letter-spacing:-.02em; text-wrap:balance}
+  .lead{font-size:clamp(1rem,2.3vw,1.15rem); color:var(--ink-soft); margin:0; max-width:62ch; line-height:1.5}
+
+  /* ---------- search ---------- */
+  .search{position:relative; margin:1.7rem 0 1.6rem}
+  .search input{
+    width:100%; font:inherit; font-size:1.02rem; padding:.95rem 1rem .95rem 2.9rem;
+    border-radius:14px; border:1.5px solid var(--line); background:var(--card); color:var(--ink);
+    box-shadow:var(--shadow); outline:none; transition:border-color .15s;
+  }
+  .search input:focus{border-color:var(--brand)}
+  .search svg{position:absolute; left:1rem; top:50%; transform:translateY(-50%); width:1.15rem; height:1.15rem; color:var(--ink-soft)}
+
+  /* ---------- section bar (inside an area) ---------- */
+  .sectionbar{display:flex; align-items:center; gap:.9rem; flex-wrap:wrap; margin:0 0 1.1rem}
+  .sectionbar h2{margin:0; font-size:clamp(1.3rem,3.5vw,1.8rem); font-weight:800; letter-spacing:-.02em}
+  .filters{display:flex; flex-wrap:wrap; gap:.5rem; margin:0 0 1.5rem}
+  .chip{display:inline-flex; align-items:center; gap:.45rem; cursor:pointer; user-select:none;
+    background:var(--card); border:1.5px solid var(--line); color:var(--ink-soft);
+    font:inherit; font-weight:700; font-size:.86rem; padding:.48rem .85rem; border-radius:999px; transition:.15s}
+  .chip:hover{color:var(--ink)}
+  .chip.on{background:var(--brand-soft); border-color:var(--brand); color:var(--brand-ink)}
+
+  /* ---------- card / tile grid ---------- */
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:1rem}
+  .card{
+    text-align:left; cursor:pointer; background:var(--card); border:1.5px solid var(--line);
+    border-radius:var(--r); padding:1.15rem; box-shadow:var(--shadow); transition:transform .16s, border-color .16s;
+    display:flex; flex-direction:column; gap:.55rem; font:inherit; color:inherit; text-decoration:none;
+  }
+  .card:hover{transform:translateY(-3px); border-color:var(--brand)}
+  .card .ico{width:42px; height:42px; border-radius:12px; display:grid; place-items:center; font-size:1.35rem; background:var(--brand-soft)}
+  .card.tile .ico{width:50px; height:50px; font-size:1.7rem}
+  .card h3{margin:0; font-size:1.06rem; font-weight:800; letter-spacing:-.01em; line-height:1.2}
+  .card p{margin:0; font-size:.92rem; color:var(--ink-soft); line-height:1.45}
+  .card .meta{display:flex; align-items:center; gap:.5rem; margin-top:auto; font-size:.78rem; color:var(--ink-soft); font-weight:700}
+  .tag{background:var(--brand-soft); color:var(--brand-ink); padding:.16rem .55rem; border-radius:999px; font-size:.72rem; font-weight:800}
+  .tag.vid{background:var(--accent-soft); color:var(--accent)}
+  .tag.ext{background:var(--accent-soft); color:var(--accent)}
+  .empty{color:var(--ink-soft); padding:2.4rem 1rem; text-align:center; font-size:1rem}
+  #cards > .grid + .group-title{margin-top:2rem}
+  .group-title{font-size:.8rem; font-weight:800; letter-spacing:.09em; text-transform:uppercase; color:var(--brand); margin:0 0 .8rem}
+
+  /* ---------- article reader ---------- */
+  .reader{display:none; animation:fade .25s ease}
+  @keyframes fade{from{opacity:0; transform:translateY(8px)}to{opacity:1; transform:none}}
+  .back{margin-bottom:1.3rem}
+  .art-head{display:flex; align-items:flex-start; gap:.9rem; margin-bottom:.4rem}
+  .art-head .ico{width:52px; height:52px; border-radius:14px; display:grid; place-items:center; font-size:1.7rem; background:var(--brand-soft); flex:none}
+  .art-head h2{margin:.1rem 0 .35rem; font-size:clamp(1.4rem,3.5vw,2rem); font-weight:800; letter-spacing:-.02em; line-height:1.1}
+  .art-head .sum{margin:0; color:var(--ink-soft); font-size:1.02rem; line-height:1.5}
+  .article-body{margin-top:1.6rem; font-size:1.02rem; line-height:1.6}
+  .article-body h4{font-size:1.12rem; font-weight:800; margin:1.8rem 0 .6rem; letter-spacing:-.01em}
+  .article-body p{margin:.7rem 0; color:var(--ink)}
+  ol.steps{list-style:none; counter-reset:s; padding:0; margin:1rem 0; display:flex; flex-direction:column; gap:.7rem}
+  ol.steps li{counter-increment:s; position:relative; padding:.9rem 1rem .9rem 3.2rem; background:var(--card); border:1.5px solid var(--line); border-radius:14px; line-height:1.5}
+  ol.steps li::before{content:counter(s); position:absolute; left:.85rem; top:.8rem; width:1.7rem; height:1.7rem; border-radius:50%; background:var(--brand); color:#fff; font-weight:800; font-size:.9rem; display:grid; place-items:center}
+  .note{border-radius:14px; padding:.95rem 1.1rem; margin:1.1rem 0; line-height:1.5; border:1.5px solid transparent}
+  .note b{display:block; margin-bottom:.2rem; font-size:.82rem; letter-spacing:.06em; text-transform:uppercase}
+  .note.info{background:var(--brand-soft); border-color:var(--brand); color:var(--brand-ink)}
+  .note.warn{background:var(--warn-soft); border-color:var(--warn); color:var(--warn)}
+  .note.tip{background:var(--accent-soft); border-color:var(--accent); color:var(--accent)}
+
+  /* ---------- video ---------- */
+  .video{margin:1.4rem 0}
+  .video video{width:100%; border-radius:14px; border:1.5px solid var(--line); display:block; background:#000}
+  .video-slot{border:2px dashed var(--line); border-radius:14px; padding:2.2rem 1rem; text-align:center; color:var(--ink-soft); background:var(--card)}
+  .video-slot .big{font-size:2.2rem; margin-bottom:.5rem}
+  .video-slot code{background:var(--brand-soft); color:var(--brand-ink); padding:.15rem .5rem; border-radius:6px; font-size:.85rem}
+  .foot{margin-top:3rem; padding-top:1.4rem; border-top:1.5px solid var(--line); color:var(--ink-soft); font-size:.86rem; line-height:1.5}
+  [hidden]{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand" id="brandHome" title="Home">
+      <div class="mark">✚</div>
+      <div><b>Bahmni Help</b><span data-i="brandsub"></span></div>
+    </div>
+    <div class="langseg" role="group" aria-label="Language">
+      <button data-lang="en" class="on">EN</button>
+      <button data-lang="fr">FR</button>
+    </div>
+    <button class="pillbtn" id="themeBtn"><span id="themeIco">🌙</span><span data-i="theme"></span></button>
+  </div>
+
+  <!-- ===== HOME (hub / section / search) ===== -->
+  <div id="home">
+    <div id="hero">
+      <p class="eyebrow" data-i="eyebrow"></p>
+      <h1 data-i="title"></h1>
+      <p class="lead" data-i="lead"></p>
+    </div>
+
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="q" type="search" autocomplete="off" data-ph="search">
+    </div>
+
+    <div class="sectionbar" id="sectionbar" hidden>
+      <button class="pillbtn" id="backBtn">← <span data-i="allareas"></span></button>
+      <h2 id="sectionTitle"></h2>
+    </div>
+    <div class="filters" id="groupchips" hidden></div>
+
+    <div id="cards"></div>
+    <div class="empty" id="empty" hidden data-i="noresult"></div>
+  </div>
+
+  <!-- ===== READER (single article) ===== -->
+  <div id="reader" class="reader">
+    <button class="pillbtn back" id="readerBack">← <span data-i="back"></span></button>
+    <div class="art-head">
+      <div class="ico" id="artIco"></div>
+      <div>
+        <h2 id="artTitle"></h2>
+        <p class="sum" id="artSum"></p>
+      </div>
+    </div>
+    <div class="article-body" id="artBody"></div>
+  </div>
+
+  <div class="foot" data-i="foot"></div>
+</div>
+
+<script src="content.js"></script>
+<script>
+(function(){
+  var UI = {
+    en:{ brandsub:"SJD Hospital", theme:"Theme", eyebrow:"Learn Bahmni",
+      title:"Bahmni Help Center",
+      lead:"Choose your area below to see its guides — or search across everything. Short, practical help for the everyday work at SJD.",
+      search:"Search all guides… (e.g. visit, result, error)", noresult:"No guide matches your search yet.",
+      allareas:"All areas", back:"Back", guides:"guides", guide:"guide", min:"min",
+      videosoon:"Video coming soon", drophere:"Record the clip and save it here:",
+      foot:"SJD Hospital · Bahmni Help Center — works offline on the hospital network. To add or edit a guide, edit content.js in this folder." },
+    fr:{ brandsub:"Hôpital SJD", theme:"Thème", eyebrow:"Apprendre Bahmni",
+      title:"Centre d'aide Bahmni",
+      lead:"Choisissez votre domaine ci-dessous pour voir ses guides — ou recherchez dans tout le contenu. Une aide courte et pratique pour le travail quotidien à SJD.",
+      search:"Rechercher dans tous les guides… (ex. visite, résultat, erreur)", noresult:"Aucun guide ne correspond à votre recherche.",
+      allareas:"Tous les domaines", back:"Retour", guides:"guides", guide:"guide", min:"min",
+      videosoon:"Vidéo à venir", drophere:"Enregistrez le clip et placez-le ici :",
+      foot:"Hôpital SJD · Centre d'aide Bahmni — fonctionne hors ligne sur le réseau de l'hôpital. Pour ajouter ou modifier un guide, éditez content.js dans ce dossier." }
+  };
+
+  var lang = localStorage.getItem("help_lang") || "en";
+  var theme = localStorage.getItem("help_theme");
+  var currentSection = null;
+  var currentGroup = null;
+  var C = window.HELP_CONTENT || {sections:[], articles:[]};
+
+  var qEl = document.getElementById("q");
+  var cards = document.getElementById("cards");
+  var heroEl = document.getElementById("hero");
+  var sectionbar = document.getElementById("sectionbar");
+  var sectionTitleEl = document.getElementById("sectionTitle");
+  var groupchips = document.getElementById("groupchips");
+  var emptyEl = document.getElementById("empty");
+
+  function t(o){ if(o==null) return ""; return (typeof o==="object") ? (o[lang]||o.en||"") : o; }
+  function articlesIn(secId){ return C.articles.filter(function(a){return a.category===secId;}); }
+
+  /* ---------- theme ---------- */
+  function applyTheme(){
+    if(theme) document.documentElement.setAttribute("data-theme", theme);
+    else document.documentElement.removeAttribute("data-theme");
+    var dark = theme ? theme==="dark" : window.matchMedia("(prefers-color-scheme:dark)").matches;
+    document.getElementById("themeIco").textContent = dark ? "☀️" : "🌙";
+  }
+  document.getElementById("themeBtn").onclick = function(){
+    var dark = theme ? theme==="dark" : window.matchMedia("(prefers-color-scheme:dark)").matches;
+    theme = dark ? "light" : "dark";
+    localStorage.setItem("help_theme", theme); applyTheme();
+  };
+
+  /* ---------- i18n static text ---------- */
+  function paintStatic(){
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-i]").forEach(function(el){ el.textContent = UI[lang][el.getAttribute("data-i")]||""; });
+    document.querySelectorAll("[data-ph]").forEach(function(el){ el.placeholder = UI[lang][el.getAttribute("data-ph")]||""; });
+    document.querySelectorAll(".langseg button").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-lang")===lang); });
+  }
+  document.querySelectorAll(".langseg button").forEach(function(b){
+    b.onclick = function(){
+      lang = b.getAttribute("data-lang"); localStorage.setItem("help_lang", lang);
+      paintStatic(); render();
+      if(document.getElementById("reader").style.display==="block") openArticle(currentId);
+    };
+  });
+
+  /* ---------- render: hub tiles / section cards / search ---------- */
+  function matchesQuery(a,q){
+    var hay = (t(a.title)+" "+t(a.summary)+" "+(a.tags||[]).join(" ")).toLowerCase();
+    return hay.indexOf(q.toLowerCase())>=0;
+  }
+
+  function makeGrid(){ var g=document.createElement("div"); g.className="grid"; return g; }
+
+  function renderTiles(){
+    var g = makeGrid();
+    C.sections.forEach(function(s){
+      var n = articlesIn(s.id).length;
+      var card = document.createElement("button"); card.className="card tile";
+      card.innerHTML =
+        '<div class="ico">'+s.icon+'</div>'+
+        '<h3>'+t(s)+'</h3>'+
+        '<p>'+t(s.desc)+'</p>'+
+        '<div class="meta">'+n+' '+(n===1?UI[lang].guide:UI[lang].guides)+' ›</div>';
+      card.onclick = function(){ currentSection = s.id; currentGroup = null; render(); window.scrollTo(0,0); };
+      g.appendChild(card);
+    });
+    cards.appendChild(g);
+  }
+
+  function cardEl(a){
+    var isLink = !!a.link;
+    var card = document.createElement(isLink ? "a" : "button");
+    card.className = "card";
+    if(isLink){ card.href = a.link; card.target = "_blank"; card.rel = "noopener"; }
+    var meta;
+    if(isLink){
+      meta = '<span class="tag ext">'+t(a.badge||{en:"Open ↗",fr:"Ouvrir ↗"})+'</span>';
+    } else {
+      var hasVid = a.video ? true : false;
+      meta = (a.minutes?('⏱ '+a.minutes+' '+UI[lang].min):'')+
+        (hasVid?' &nbsp; <span class="tag vid">🎬 '+t({en:"Video",fr:"Vidéo"})+'</span>':'');
+    }
+    card.innerHTML =
+      '<div class="ico">'+(a.icon||"📄")+'</div>'+
+      '<h3>'+t(a.title)+'</h3>'+
+      '<p>'+t(a.summary)+'</p>'+
+      '<div class="meta">'+meta+'</div>';
+    if(!isLink){ card.onclick = function(){ openArticle(a.id); }; }
+    return card;
+  }
+
+  function renderCards(list){
+    var g = makeGrid();
+    list.forEach(function(a){ g.appendChild(cardEl(a)); });
+    cards.appendChild(g);
+  }
+
+  function renderGroupTitle(label){
+    var h = document.createElement("div"); h.className="group-title"; h.textContent=label;
+    cards.appendChild(h);
+  }
+
+  function renderGroupChips(sec, list){
+    groupchips.innerHTML = "";
+    var mk = function(id, label){
+      var b = document.createElement("button");
+      b.className = "chip" + (currentGroup===id ? " on" : "");
+      b.textContent = label;
+      b.onclick = function(){ currentGroup = id; render(); window.scrollTo(0,0); };
+      return b;
+    };
+    groupchips.appendChild(mk(null, t({en:"All",fr:"Tout"})));
+    sec.groups.forEach(function(gr){
+      if(list.some(function(a){ return a.group===gr.id; })) groupchips.appendChild(mk(gr.id, t(gr)));
+    });
+    groupchips.hidden = false;
+  }
+
+  function render(){
+    var q = qEl.value.trim();
+    cards.innerHTML = "";
+    if(q){
+      // Search mode — across all areas
+      heroEl.hidden = true; sectionbar.hidden = true; groupchips.hidden = true;
+      var found = C.articles.filter(function(a){ return matchesQuery(a,q); });
+      renderCards(found);
+      emptyEl.hidden = found.length>0;
+    } else if(currentSection){
+      // Inside one area
+      heroEl.hidden = true; sectionbar.hidden = false;
+      var sec = C.sections.filter(function(s){return s.id===currentSection;})[0];
+      sectionTitleEl.textContent = (sec?sec.icon+" ":"")+(sec?t(sec):"");
+      var list = articlesIn(currentSection);
+      if(sec && sec.groups && sec.groups.length){
+        renderGroupChips(sec, list);
+        if(currentGroup){
+          // One group selected — just its cards (the active chip is the label)
+          var items = list.filter(function(a){ return a.group===currentGroup; });
+          renderCards(items);
+          emptyEl.hidden = items.length>0;
+        } else {
+          // "All" — every group under its own sub-heading
+          var shown = 0;
+          sec.groups.forEach(function(gr){
+            var gi = list.filter(function(a){ return a.group===gr.id; });
+            if(gi.length){ renderGroupTitle(t(gr)); renderCards(gi); shown += gi.length; }
+          });
+          var rest = list.filter(function(a){
+            return !a.group || !sec.groups.some(function(gr){ return gr.id===a.group; });
+          });
+          if(rest.length){ renderCards(rest); shown += rest.length; }
+          emptyEl.hidden = shown>0;
+        }
+      } else {
+        groupchips.hidden = true;
+        renderCards(list);
+        emptyEl.hidden = list.length>0;
+      }
+    } else {
+      // Hub — area tiles
+      heroEl.hidden = false; sectionbar.hidden = true; groupchips.hidden = true;
+      renderTiles();
+      emptyEl.hidden = true;
+    }
+  }
+  qEl.addEventListener("input", render);
+  document.getElementById("backBtn").onclick = function(){ currentSection = null; currentGroup = null; render(); window.scrollTo(0,0); };
+  document.getElementById("brandHome").onclick = function(){ currentSection = null; currentGroup = null; qEl.value=""; goHome(); };
+
+  /* ---------- reader ---------- */
+  var currentId = null;
+  function blockHTML(b){
+    if(b.type==="h") return '<h4>'+t(b)+'</h4>';
+    if(b.type==="p") return '<p>'+t(b)+'</p>';
+    if(b.type==="steps") return '<ol class="steps">'+b.items.map(function(it){return '<li>'+t(it)+'</li>';}).join("")+'</ol>';
+    if(b.type==="note"||b.type==="warn"||b.type==="tip"){
+      var cls = b.type==="note"?"info":b.type;
+      var lbl = {info:{en:"Good to know",fr:"Bon à savoir"},warn:{en:"Careful",fr:"Attention"},tip:{en:"Tip",fr:"Astuce"}}[cls];
+      return '<div class="note '+cls+'"><b>'+t(lbl)+'</b>'+t(b)+'</div>';
+    }
+    return "";
+  }
+  function videoHTML(a){
+    if(!a.video) return "";
+    if(a.videoReady) return '<div class="video"><video controls preload="metadata" src="'+a.video+'"></video></div>';
+    return '<div class="video"><div class="video-slot"><div class="big">🎬</div>'+
+      '<div style="font-weight:800;color:var(--ink)">'+UI[lang].videosoon+'</div>'+
+      '<div style="margin-top:.5rem;font-size:.9rem">'+UI[lang].drophere+' <code>openmrs/apps/help/'+a.video+'</code></div>'+
+      '</div></div>';
+  }
+  function openArticle(id){
+    var a = C.articles.filter(function(x){return x.id===id;})[0]; if(!a) return;
+    if(a.link){ return; } // link cards open via their anchor
+    currentId = id;
+    document.getElementById("artIco").textContent = a.icon||"📄";
+    document.getElementById("artTitle").textContent = t(a.title);
+    document.getElementById("artSum").textContent = t(a.summary);
+    document.getElementById("artBody").innerHTML = videoHTML(a) + (a.body||[]).map(blockHTML).join("");
+    document.getElementById("home").style.display="none";
+    document.getElementById("reader").style.display="block";
+    window.scrollTo(0,0);
+    location.hash = id;
+  }
+  function goHome(){
+    document.getElementById("reader").style.display="none";
+    document.getElementById("home").style.display="block";
+    currentId=null; if(location.hash) history.replaceState(null,"",location.pathname+location.search);
+    render();
+  }
+  document.getElementById("readerBack").onclick = goHome;
+  window.addEventListener("popstate", function(){ if(!location.hash) goHome(); });
+
+  /* ---------- init ---------- */
+  applyTheme(); paintStatic(); render();
+  var deep = location.hash.replace("#",""); if(deep) openArticle(deep);
+})();
+</script>
+</body>
+</html>

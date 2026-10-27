@@ -1,0 +1,518 @@
+<title>Bahmni Message Helper — St John of God Hospital</title>
+<style>
+  :root{
+    --bg:#eef1f6; --surface:#ffffff; --surface-2:#f6f8fc;
+    --ink:#17223f; --muted:#5c6a86; --line:#dbe2ee;
+    --accent:#1f4fb0; --accent-ink:#0b3583;
+    --fix:#0f7a52; --fix-bg:#e5f3ec; --fix-line:#bfe3d2;
+    --try:#9a6200; --try-bg:#fbf0d9; --try-line:#efd7a6;
+    --it:#c0392b;  --it-bg:#fbe8e6;  --it-line:#f0cec9;
+    --shadow:0 1px 2px rgba(16,28,54,.06), 0 6px 20px rgba(16,28,54,.06);
+    --font-sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    --font-mono:ui-monospace,"Cascadia Code","SF Mono",Menlo,Consolas,monospace;
+    --r:14px;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#0d1322; --surface:#151d31; --surface-2:#1b2440;
+      --ink:#e8ecf6; --muted:#97a3c0; --line:#28324f;
+      --accent:#7ea0ea; --accent-ink:#a7c0f5;
+      --fix:#49c493; --fix-bg:#102a20; --fix-line:#1f4d3a;
+      --try:#e0a53f; --try-bg:#2e2611; --try-line:#54421c;
+      --it:#ec7d72;  --it-bg:#301c1a;  --it-line:#5a2f2a;
+      --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.3);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0d1322; --surface:#151d31; --surface-2:#1b2440;
+    --ink:#e8ecf6; --muted:#97a3c0; --line:#28324f;
+    --accent:#7ea0ea; --accent-ink:#a7c0f5;
+    --fix:#49c493; --fix-bg:#102a20; --fix-line:#1f4d3a;
+    --try:#e0a53f; --try-bg:#2e2611; --try-line:#54421c;
+    --it:#ec7d72;  --it-bg:#301c1a;  --it-line:#5a2f2a;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.3);
+  }
+  :root[data-theme="light"]{
+    --bg:#eef1f6; --surface:#ffffff; --surface-2:#f6f8fc;
+    --ink:#17223f; --muted:#5c6a86; --line:#dbe2ee;
+    --accent:#1f4fb0; --accent-ink:#0b3583;
+    --fix:#0f7a52; --fix-bg:#e5f3ec; --fix-line:#bfe3d2;
+    --try:#9a6200; --try-bg:#fbf0d9; --try-line:#efd7a6;
+    --it:#c0392b;  --it-bg:#fbe8e6;  --it-line:#f0cec9;
+    --shadow:0 1px 2px rgba(16,28,54,.06), 0 6px 20px rgba(16,28,54,.06);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-sans);
+    line-height:1.55;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  .wrap{max-width:800px;margin:0 auto;padding:0 20px 72px}
+
+  /* ---- Header ---- */
+  .intro{padding:18px 0 4px}
+  .toolbar{position:sticky;top:0;z-index:20;background:var(--bg);
+    margin:0 -20px;padding:10px 20px 11px;box-shadow:0 1px 0 var(--line)}
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .logo{width:30px;height:30px;border-radius:8px;flex:none;
+    background:linear-gradient(150deg,var(--accent-ink),var(--accent));
+    display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;letter-spacing:.02em}
+  .brand b{font-size:.82rem;font-weight:700;letter-spacing:.02em}
+  .brand span{font-size:.82rem;color:var(--muted)}
+  h1{font-size:clamp(1.18rem,2.9vw,1.48rem);line-height:1.16;margin:.1rem 0 .25rem;
+    letter-spacing:-.01em;text-wrap:balance;font-weight:750}
+  .lede{margin:0 0 12px;color:var(--muted);max-width:60ch;font-size:.95rem}
+
+  .search{display:flex;align-items:center;gap:10px;background:var(--surface);
+    border:1.5px solid var(--line);border-radius:12px;padding:0 12px;box-shadow:var(--shadow);
+    transition:border-color .15s,box-shadow .15s}
+  .search:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+  .search svg{width:20px;height:20px;color:var(--muted);flex:none}
+  #q{border:0;background:transparent;color:inherit;font:inherit;font-size:1.02rem;
+    padding:13px 0;width:100%;outline:none}
+  #clear{border:0;background:transparent;color:var(--muted);font-size:1.4rem;line-height:1;
+    cursor:pointer;padding:6px;border-radius:8px;visibility:hidden}
+  #clear:hover{color:var(--ink);background:var(--surface-2)}
+  #q:not(:placeholder-shown) ~ #clear{visibility:visible}
+
+  .controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+  .chip{border:1.5px solid var(--line);background:var(--surface);color:var(--muted);
+    font:inherit;font-size:.86rem;font-weight:600;padding:7px 13px;border-radius:999px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:7px;transition:.14s}
+  .chip:hover{border-color:var(--accent);color:var(--ink)}
+  .chip .dot{width:9px;height:9px;border-radius:50%}
+  .chip[data-f="fix"] .dot{background:var(--fix)} .chip[data-f="try"] .dot{background:var(--try)} .chip[data-f="it"] .dot{background:var(--it)}
+  .chip.is-on{color:#fff;border-color:transparent;background:var(--accent-ink)}
+  .chip.is-on .dot{box-shadow:0 0 0 2px rgba(255,255,255,.6)}
+
+  .legend{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.82rem;color:var(--muted)}
+  .legend b{color:var(--ink);font-weight:650}
+  .legend i{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:-1px}
+  .lg-fix{background:var(--fix)} .lg-try{background:var(--try)} .lg-it{background:var(--it)}
+
+  .count{color:var(--muted);font-size:.82rem;margin:14px 2px 12px;letter-spacing:.02em}
+
+  /* ---- Cards ---- */
+  .card{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--line);
+    border-radius:var(--r);margin-bottom:12px;box-shadow:var(--shadow);overflow:hidden}
+  .card.sev-fix{border-left-color:var(--fix)} .card.sev-try{border-left-color:var(--try)} .card.sev-it{border-left-color:var(--it)}
+  summary{list-style:none;cursor:pointer;padding:15px 16px;display:grid;
+    grid-template-columns:1fr auto;grid-template-areas:"chip chev" "msg chev" "plain plain";
+    gap:5px 12px;align-items:center}
+  summary::-webkit-details-marker{display:none}
+  summary:focus-visible{outline:3px solid var(--accent);outline-offset:-3px;border-radius:var(--r)}
+  .sev-chip{grid-area:chip;justify-self:start;font-size:.74rem;font-weight:700;letter-spacing:.03em;
+    text-transform:uppercase;padding:4px 9px;border-radius:999px;display:inline-flex;align-items:center;gap:6px}
+  .sev-fix .sev-chip{color:var(--fix);background:var(--fix-bg);border:1px solid var(--fix-line)}
+  .sev-try .sev-chip{color:var(--try);background:var(--try-bg);border:1px solid var(--try-line)}
+  .sev-it .sev-chip{color:var(--it);background:var(--it-bg);border:1px solid var(--it-line)}
+  .sev-chip svg{width:13px;height:13px}
+  .msg{grid-area:msg;font-family:var(--font-mono);font-size:.96rem;font-weight:600;
+    color:var(--accent-ink);word-break:break-word;line-height:1.35}
+  .plain{grid-area:plain;color:var(--muted);font-size:.95rem}
+  .chev{grid-area:chev;width:20px;height:20px;color:var(--muted);align-self:start;margin-top:3px;
+    transition:transform .2s}
+  details[open] .chev{transform:rotate(180deg)}
+  details[open] summary{background:var(--surface-2)}
+
+  .body{padding:4px 18px 20px;border-top:1px solid var(--line)}
+  .body h3{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);
+    margin:18px 0 7px;font-weight:700}
+  .body p{margin:0 0 4px}
+  .body ol{margin:0;padding-left:20px} .body ol li{margin:6px 0;padding-left:3px}
+  .where{display:inline-block;font-size:.8rem;color:var(--muted);background:var(--surface-2);
+    border:1px solid var(--line);border-radius:7px;padding:3px 9px;margin-top:12px}
+  .where b{color:var(--ink);font-weight:600}
+  .tellit{margin-top:16px;background:var(--it-bg);border:1px solid var(--it-line);border-radius:10px;
+    padding:11px 13px}
+  .tellit .lab{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--it);font-weight:700}
+  .tellit-row{display:flex;gap:10px;align-items:flex-start;margin-top:5px}
+  .tellit q{flex:1;font-style:normal;color:var(--ink)} .tellit q::before,.tellit q::after{content:'"'}
+  .copy{flex:none;border:1px solid var(--it-line);background:var(--surface);color:var(--it);
+    font:inherit;font-size:.78rem;font-weight:600;padding:5px 10px;border-radius:8px;cursor:pointer}
+  .copy:hover{background:var(--it-bg)}
+  .tip{margin-top:14px;font-size:.9rem;color:var(--muted);padding-left:26px;position:relative}
+  .tip::before{content:"💡";position:absolute;left:0;top:0}
+
+  #noresult{display:none;text-align:center;color:var(--muted);padding:40px 20px;
+    background:var(--surface);border:1px dashed var(--line);border-radius:var(--r);margin-top:8px}
+  #noresult b{color:var(--ink)}
+
+  footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);
+    color:var(--muted);font-size:.82rem;display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between}
+  footer a{color:var(--accent)}
+
+  @media (max-width:520px){
+    summary{grid-template-columns:1fr auto}
+    .msg{font-size:.9rem}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  @media print{
+    .toolbar{position:static;box-shadow:none} .search,.controls,.chev,.copy,#clear{display:none}
+    .card{break-inside:avoid;box-shadow:none;border:1px solid #ccc}
+    details:not([open])>.body{display:block}
+    .body{border-top:1px solid #ddd}
+  }
+</style>
+
+<div class="wrap">
+  <header class="intro">
+    <div class="brand">
+      <span class="logo">SJD</span>
+      <b>St John of God Hospital</b><span>· Bahmni help</span>
+    </div>
+    <h1>When Bahmni shows a message you don't understand</h1>
+    <p class="lede">Find the message you saw below — in plain words, and exactly what to do.</p>
+    <div class="legend">
+      <span><i class="lg-fix"></i><b>Green</b> — you can fix it yourself</span>
+      <span><i class="lg-try"></i><b>Amber</b> — try one thing, then call IT</span>
+      <span><i class="lg-it"></i><b>Red</b> — this one is for IT</span>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <label class="search" for="q">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      <input id="q" type="search" placeholder="Type or paste the message… e.g. cannot determine" autocomplete="off" spellcheck="false" aria-label="Search the message you saw">
+      <button id="clear" aria-label="Clear search" type="button">×</button>
+    </label>
+    <div class="controls" role="group" aria-label="Filter by who fixes it">
+      <button class="chip is-on" data-f="all" type="button">All messages</button>
+      <button class="chip" data-f="fix" type="button"><span class="dot"></span>You can fix this</button>
+      <button class="chip" data-f="try" type="button"><span class="dot"></span>Try, then call IT</button>
+      <button class="chip" data-f="it" type="button"><span class="dot"></span>Tell IT</button>
+    </div>
+  </div>
+
+  <main>
+    <p class="count" id="count"></p>
+    <div id="list">
+
+      <!-- 1 -->
+      <details class="card sev-fix" data-sev="fix" data-text="order type cannot determine ordering lab test medicine medication save red box">
+        <summary>
+          <span class="sev-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>You can fix this</span>
+          <span class="msg">Order.type.cannot.determine</span>
+          <span class="plain">One item you picked can't be ordered — and it blocks the whole order from saving.</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="body">
+          <span class="where">Seen in: <b>Orders / Medications tab, when you press Save</b></span>
+          <h3>What happened</h3>
+          <p>The long list of tests contains a few items that are not real tests (they are labels or notes). If one of those gets selected, Bahmni can't save it — and because everything in the consultation saves together, that one item stops the whole order.</p>
+          <h3>What to do</h3>
+          <ol>
+            <li>Press <b>OK</b> to close the red box.</li>
+            <li>Remove the tests you just added (uncheck them) — or start the consultation again.</li>
+            <li>Re-add only the real tests and medicines you need, then press <b>Save</b>.</li>
+          </ol>
+          <p class="tip">If the error keeps coming back on the <em>same</em> item, avoid that tile and tell IT its name so they can hide it from the list.</p>
+        </div>
+      </details>
+
+      <!-- 2 -->
+      <details class="card sev-fix" data-sev="fix" data-text="the requested information does not exist blank page 404 record patient">
+        <summary>
+          <span class="sev-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>You can fix this</span>
+          <span class="msg">The requested information does not exist</span>
+          <span class="plain">The screen tried to open a record that isn't there — usually an old or broken link.</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="body">
+          <span class="where">Seen in: <b>a red box, or a blank / “not found” page</b></span>
+          <h3>What to do</h3>
+          <ol>
+            <li>Go back to <b>Home</b> (the house icon).</li>
+            <li>Search the patient again by name or ID, and open them from the results.</li>
+          </ol>
+          <p class="tip">If this happens to <em>everyone</em> on the same screen (not just an old link), it's a setup problem — tell IT.</p>
+        </div>
+      </details>
+
+      <!-- 3 -->
+      <details class="card sev-fix" data-sev="fix" data-text="active visit of this patient at the same location already exists registration start visit unit">
+        <summary>
+          <span class="sev-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>You can fix this</span>
+          <span class="msg">This patient already has an active visit here</span>
+          <span class="plain">A patient can only have one open visit in the same unit at a time.</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="body">
+          <span class="where">Seen in: <b>Registration, when starting a visit</b></span>
+          <h3>What to do</h3>
+          <ol>
+            <li>Find the patient in the <b>Active</b> list — they're already checked in — and continue that visit.</li>
+            <li>Or, if the old visit should be finished, <b>close</b> it first, then start the new one.</li>
+          </ol>
+        </div>
+      </details>
+
+      <!-- 4 -->
+      <details class="card sev-fix" data-sev="fix" data-text="should be a valid phone number field validation registration mandatory last name characters">
+        <summary>
+          <span class="sev-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>You can fix this</span>
+          <span class="msg">“Should be a valid … number / Should contain …”</span>
+          <span class="plain">A field doesn't match the expected format — for example a phone must be 8–10 digits.</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="body">
+          <span class="where">Seen in: <b>Registration, on Save</b></span>
+          <h3>What to do</h3>
+          <ol>
+            <li>Look for the field highlighted in red — the message tells you the rule.</li>
+            <li>Correct it (e.g. remove spaces from the phone number) and Save again.</li>
+          </ol>
+        </div>
+      </details>
+
+      <!-- 5 -->
+      <details class="card sev-fix" data-sev="fix" data-text="identifier already in use duplicate patient id registration enter id">
+        <summary>
+          <span class="sev-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>You can fix this</span>
+          <span class="msg">This patient ID is already in use</span>
+          <span class="plain">The ID you typed belongs to another patient.</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="body">
+          <span class="where">Seen in: <b>Registration</b></span>
+          <h3>What to do</h3>
+          <ol>
+            <li>Search for the existing patient instead of registering them again.</li>
+            <li>If it's genuinely a new patient, let Bahmni create the ID for you — don't tick <b>“Enter ID”</b>.</li>
+          </ol>
+        </div>
+      </details>
+
+      <!-- 6 -->
+      <details class="card sev-fix" data-sev="fix" data-text="you are not logged in session expired timeout login again">
+        <summary>
+          <span class="sev-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>You can fix this</span>
+          <span class="msg">You are not logged in / session expired</span>
+          <span class="plain">You were inactive too long, or the system restarted while your tab was open.</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="body">
+          <h3>What to do</h3>
+          <ol>
+            <li>Log in again.</li>
+            <li>Re-enter anything that wasn't saved yet.</li>
+          </ol>
+          <p class="tip">Save long forms as you go, so a timeout never costs you much.</p>
+        </div>
+      </details>
+
+      <!-- 7 -->
+      <details class="card sev-fix" data-sev="fix" data-text="page looks old my change is not showing cache hard refresh ctrl f5">
+        <summary>
+          <span class="sev-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>You can fix this</span>
+          <span class="msg">The page looks old / my change isn't showing</span>
+          <span class="plain">The browser is showing a saved (cached) copy of the page.</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="body">
+          <h3>What to do</h3>
+          <ol>
+            <li>Do a full refresh: hold <b>Ctrl</b> and press <b>F5</b> (on Windows).</li>
+            <li>The newest version of the page will load.</li>
+          </ol>
+        </div>
+      </details>
+
+      <!-- 8 -->
+      <details class="card sev-fix" data-sev="fix" data-text="page will not load connection error just started restarted 502 503 wait minutes">
+        <summary>
+          <span class="sev-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>You can fix this</span>
+          <span class="msg">The page won't load, just after the system was turned on</span>
+          <span class="plain">Bahmni needs a few minutes to fully start up after a restart.</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="body">
+          <h3>What to do</h3>
+          <ol>
+            <li>Wait <b>5–12 minutes</b> after the computer/server was turned on or restarted.</li>
+            <li>Refresh the page and try again.</li>
+          </ol>
+          <p class="tip">Still not loading after ~15 minutes? Then tell IT.</p>
+        </div>
+      </details>
+
+      <!-- 9 -->
+      <details class="card sev-fix" data-sev="fix" data-text="openmrs service is currently unavailable login page cookie incognito clear cache">
+        <summary>
+          <span class="sev-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>You can fix this</span>
+          <span class="msg">The OpenMRS service is currently unavailable</span>
+          <span class="plain">Shown at login — usually the system is still starting, or the browser needs a clean session.</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="body">
+          <span class="where">Seen in: <b>the Bahmni login page</b></span>
+          <h3>What to do</h3>
+          <ol>
+            <li>Wait a couple of minutes — it may still be starting (see the message above).</li>
+            <li>Try an <b>incognito/private window</b>, or clear the browser cache, then log in again.</li>
+          </ol>
+          <p class="tip">If none of that works, it's a server issue — tell IT.</p>
+        </div>
+      </details>
+
+      <!-- 10 -->
+      <details class="card sev-try" data-sev="try" data-text="orders tab will not open errors request header too large incognito add-ons extensions">
+        <summary>
+          <span class="sev-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 8v5"/><circle cx="12" cy="16.5" r=".6" fill="currentColor" stroke="none"/></svg>Try, then call IT</span>
+          <span class="msg">The Orders tab won't open / keeps erroring</span>
+          <span class="plain">Often caused by a browser add-on making the request too big.</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="body">
+          <h3>Try this first</h3>
+          <ol>
+            <li>Open Bahmni in an <b>incognito/private window</b> (this turns off browser add-ons).</li>
+            <li>If the Orders tab now works, an add-on was the cause — disable it, or always use incognito.</li>
+          </ol>
+          <div class="tellit">
+            <span class="lab">If incognito fixed it, tell IT</span>
+            <div class="tellit-row">
+              <q>The Orders tab fails normally but works in incognito — looks like “request header too large”.</q>
+              <button class="copy" type="button">Copy</button>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <!-- 11 -->
+      <details class="card sev-it" data-sev="it" data-text="an error has occurred on the server information not saved unexpected issue save form observation">
+        <summary>
+          <span class="sev-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 3.5a2.1 2.1 0 0 1 3 3L8 17l-4 1 1-4Z"/></svg>Tell IT</span>
+          <span class="msg">An error has occurred on the server. Information not saved.</span>
+          <span class="plain">The system hit an internal problem while saving. This is usually a setup issue, not something you did.</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="body">
+          <span class="where">Seen in: <b>Clinical, when saving a form or an order</b></span>
+          <h3>What to do</h3>
+          <ol>
+            <li>Try saving once more.</li>
+            <li>If it fails again, note exactly which form/patient it was — then tell IT.</li>
+          </ol>
+          <div class="tellit">
+            <span class="lab">Tell IT</span>
+            <div class="tellit-row">
+              <q>Save failed with “Information not saved” on [which form / which patient]. It repeats.</q>
+              <button class="copy" type="button">Copy</button>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <!-- 12 -->
+      <details class="card sev-it" data-sev="it" data-text="404 page not found after update service restart proxy patient documents">
+        <summary>
+          <span class="sev-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 3.5a2.1 2.1 0 0 1 3 3L8 17l-4 1 1-4Z"/></svg>Tell IT</span>
+          <span class="msg">404 / “not found” after the system was updated</span>
+          <span class="plain">After an update or restart, some pages can't be reached until a service is refreshed.</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="body">
+          <h3>What to do</h3>
+          <ol><li>This one needs IT — it's a quick fix on their side.</li></ol>
+          <div class="tellit">
+            <span class="lab">Tell IT</span>
+            <div class="tellit-row">
+              <q>Getting 404 / not-found on [which page] after the last update — please restart the proxy.</q>
+              <button class="copy" type="button">Copy</button>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <!-- 13 -->
+      <details class="card sev-it" data-sev="it" data-text="prescribed medicine did not reach pharmacy odoo sync dispensing">
+        <summary>
+          <span class="sev-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 3.5a2.1 2.1 0 0 1 3 3L8 17l-4 1 1-4Z"/></svg>Tell IT</span>
+          <span class="msg">A prescribed medicine didn't reach the pharmacy</span>
+          <span class="plain">The link between the EMR and the pharmacy system may be down. (No red error — the order just doesn't appear.)</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="body">
+          <h3>What to do</h3>
+          <ol><li>Confirm you saved the prescription, then tell IT — the sync may need restarting.</li></ol>
+          <div class="tellit">
+            <span class="lab">Tell IT</span>
+            <div class="tellit-row">
+              <q>Prescriptions aren't reaching the pharmacy (Odoo) — please check the odoo-connect sync.</q>
+              <button class="copy" type="button">Copy</button>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <!-- 14 -->
+      <details class="card sev-it" data-sev="it" data-text="object object search tab clinical menu label configuration">
+        <summary>
+          <span class="sev-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 3.5a2.1 2.1 0 0 1 3 3L8 17l-4 1 1-4Z"/></svg>Tell IT</span>
+          <span class="msg">A tab shows [object Object]</span>
+          <span class="plain">A menu label wasn't set up correctly. It's a configuration issue, not a fault you caused.</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="body">
+          <h3>What to do</h3>
+          <ol><li>You can keep working — just tell IT so they can fix the label.</li></ol>
+          <div class="tellit">
+            <span class="lab">Tell IT</span>
+            <div class="tellit-row">
+              <q>A patient-search tab is showing “[object Object]” instead of a name.</q>
+              <button class="copy" type="button">Copy</button>
+            </div>
+          </div>
+        </div>
+      </details>
+
+    </div>
+    <p id="noresult">No message matches “<b id="nrq"></b>”.<br>Copy the exact words on your screen and show them to IT.</p>
+  </main>
+
+  <footer>
+    <span>St John of God Hospital · Lunsar, Sierra Leone — Bahmni help sheet</span>
+    <span>Not your message? Tell IT the exact words you see.</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var q=document.getElementById('q'), clear=document.getElementById('clear'),
+      cards=[].slice.call(document.querySelectorAll('.card')),
+      chips=[].slice.call(document.querySelectorAll('.chip')),
+      count=document.getElementById('count'), noresult=document.getElementById('noresult'),
+      nrq=document.getElementById('nrq'), filter='all';
+
+  function norm(s){return (s||'').toLowerCase();}
+  function apply(){
+    var term=norm(q.value).trim(), shown=0;
+    cards.forEach(function(c){
+      var okF = filter==='all' || c.dataset.sev===filter;
+      var hay = norm(c.dataset.text+' '+c.querySelector('.msg').textContent+' '+c.querySelector('.plain').textContent);
+      var okT = !term || hay.indexOf(term)>-1;
+      var show = okF && okT;
+      c.style.display = show?'':'none';
+      if(show) shown++;
+    });
+    count.textContent = shown+(shown===1?' message':' messages')+(filter!=='all'||term?' shown':'');
+    if(shown===0){ noresult.style.display='block'; nrq.textContent=q.value.trim(); count.textContent='';}
+    else noresult.style.display='none';
+  }
+  q.addEventListener('input', apply);
+  clear.addEventListener('click', function(){ q.value=''; q.focus(); apply(); });
+  chips.forEach(function(ch){
+    ch.addEventListener('click', function(){
+      chips.forEach(function(x){x.classList.remove('is-on'); x.setAttribute('aria-pressed','false');});
+      ch.classList.add('is-on'); ch.setAttribute('aria-pressed','true');
+      filter=ch.dataset.f; apply();
+    });
+  });
+  document.addEventListener('click', function(e){
+    var b=e.target.closest('.copy'); if(!b) return;
+    var text=b.parentNode.querySelector('q').textContent;
+    var done=function(){ var t=b.textContent; b.textContent='Copied ✓'; setTimeout(function(){b.textContent=t;},1400); };
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done, done); }
+    else { done(); }
+  });
+  apply();
+})();
+</script>

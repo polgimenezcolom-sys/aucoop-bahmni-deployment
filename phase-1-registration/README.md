@@ -2,6 +2,8 @@
 
 > **"Day 1"** — Every patient gets a digital identity; every encounter is recorded.
 
+> **Status (October 2026):** configured on a test instance, not yet used by the hospital's staff. What was built — the eight units as visit types and login locations, one worklist per unit, twenty forms copied from the paper registers, plain-language error messages and six board reports — is in `configuration/` and described in the thesis (§8.3.3, Appendices A–D). Steps 2–6 below are the original plan and may differ from the configuration in places.
+
 ## 🎯 Goal
 
 Replace paper-based patient registration with a digital system. This phase is the **foundation** for all subsequent phases — without patient identity and encounter records, nothing else works.
@@ -19,21 +21,25 @@ Replace paper-based patient registration with a digital system. This phase is th
 
 ### Step 1: Create the Hospital Location Hierarchy
 
-Configure the hospital structure via **Admin → Manage Locations** in OpenMRS:
+The locations are the hospital's units (thesis §8.3.3). To inspect or change them, use **Admin → Manage Locations** in OpenMRS:
 
 ```
 Hospital San Juan de Dios
-├── OPD (Outpatient Department)
-├── Maternity Ward (20 beds)
-├── Pediatrics Ward (15 beds)
-├── Medical Ward (30 beds)
-├── Surgical Ward (20 beds)
-├── ICU (5 beds)
-├── Emergency (10 beds)
+├── Registration desk
+├── OPD
+├── Emergency
+├── ANC and Triage
+├── Maternity
+├── Paediatrics
+├── General Ward
+├── Theatre
+├── Dental
 ├── Laboratory
-├── Pharmacy
-└── Administration
+└── Pharmacy
 ```
+
+In the configuration these are created by `configuration/masterdata/configuration/locations/locations.csv`
+and the migration `sjd_unit_visit_types_locations.xml`; the eight clinical units are also the visit types.
 
 **Navigation**: http://localhost/openmrs/ → Administration → Manage Locations
 

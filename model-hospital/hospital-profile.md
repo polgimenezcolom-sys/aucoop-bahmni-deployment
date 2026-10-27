@@ -2,43 +2,33 @@
 
 ## Hospital San Juan de Dios (St. John of God)
 
+Figures as in the thesis (§5.6, from the hospital's 2023 and 2024 data).
+
 | Attribute | Value |
 |---|---|
-| **Location** | Lunsar, Northern Province, Sierra Leone |
-| **Type** | District General Hospital |
-| **Beds** | 100 |
-| **Operating hours** | 24/7 (Emergency), 08:00–17:00 (OPD) |
-| **Catchment area** | ~200,000 people |
+| **Location** | Lunsar, Sierra Leone |
+| **Beds** | 85, in three inpatient wards: general (30), paediatrics (35), maternity (20); about 41 occupied on an average day (2023) |
+| **Volume (2023)** | about 60 outpatient visits a day (83 per weekday), about 12 emergency attendances a day, some 4,270 admissions a year |
 | **Managing body** | Hospitaller Order of St. John of God |
 
-## Departments & Bed Distribution
+## Units
 
-| Department | Beds | Staff | Services |
-|---|---|---|---|
-| OPD (Outpatient) | — | 1 doctor, 3 nurses, 1 receptionist | General consultations, triage, referrals |
-| Maternity | 20 | 1 doctor, 4 nurses/midwives | Antenatal care, deliveries, postnatal |
-| Pediatrics | 15 | 1 doctor, 3 nurses | Under-5 care, malnutrition, vaccinations |
-| Medical Ward | 30 | Shared doctor, 3 nurses | Internal medicine, infectious diseases |
-| Surgical Ward | 20 | Shared doctor, 2 nurses | Pre/post-op care, minor surgery |
-| ICU | 5 | Shared doctor, 2 nurses | Critical care monitoring |
-| Emergency | 10 | Rotating, 2 nurses | Trauma, acute presentations |
-| Laboratory | — | 2 lab technicians | Basic diagnostics (see lab-tests.csv) |
-| Pharmacy | — | 2 pharmacy staff | Dispensing, stock management |
-| Administration | — | 1 admin, 1 IT officer, 1 cashier | Billing, records, IT |
+The eight units are the visit types configured in Phase 1 (thesis §8.3.3): OPD, Emergency, ANC and
+Triage, Maternity, Paediatrics, General Ward, Theatre and Dental. The login locations are the same
+units plus the registration desk, the laboratory and the pharmacy.
 
-## Staff Summary
+## Staff (2024)
 
-| Role | Count | Digital literacy |
-|---|---|---|
-| Doctors | 3 | Moderate (smartphone users) |
-| Nurses | 15 | Low–Moderate |
-| Lab technicians | 2 | Moderate |
-| Pharmacy staff | 2 | Moderate |
-| Receptionist | 1 | Low |
-| Administrator | 1 | Moderate |
-| IT Officer | 1 | High (trained super-user) |
-| Cashier | 1 | Low–Moderate |
-| **Total** | **26** | |
+| Role | Count |
+|---|---|
+| Medical officers | 4 |
+| Diploma registered nurses | 38 |
+| Community health nurses | 25 |
+| Midwives | 5 |
+| Laboratory technicians | 6 |
+| Pharmacist | 1 |
+| IT technician | 1 |
+| Statistician | 1 |
 
 ## Patient Flow (Pre-Digital)
 

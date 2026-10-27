@@ -1,4 +1,7 @@
 {
+  "_comment_sjd_error_overrides": "SJD plain-language overrides for Bahmni error toasts. Server errors render via {{error.value | translate}} (common/ui-helper/messages.html), so a key matching the raw message replaces it. Config-only: hard-refresh, no restart.",
+  "Order.type.cannot.determine": "One of the selected items can't be ordered as a test or medicine. Remove any unusual (non-test) item from your order, then Save again.",
+
   "MODULE_LABEL_ACTIVE_KEY": "Active",
   "MODULE_LABEL_PROGRAMS_KEY": "Programs",
   "MODULE_LABEL_MY_PATIENTS_KEY": "My Patients",

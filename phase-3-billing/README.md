@@ -2,6 +2,8 @@
 
 > **"Every service has a price"** — Financial sustainability through digital billing.
 
+> **Status (October 2026): not configured.** Billing starts with a decision about the incumbent accounting system (QuickBooks Enterprise 2016, reported in 2018). The steps below are a plan and the prices are illustrative, not the hospital's. Thesis §8.3.5.
+
 ## 🎯 Goal
 
 Implement service pricing, invoice generation, and financial reporting. This phase enables the hospital to track revenue, manage patient billing, and generate financial reports — critical for sustainability in resource-limited settings.

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pharmacy — SJD Hospital</title>
+<style>
+  :root{--blue:#07245c;--teal:#0e7c6b;--paper:#f2f5f6;--ink:#1c2b33;--soft:#5c6f78;--card:#fff;--line:#d9e2e6}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink);min-height:100vh;display:flex;flex-direction:column}
+  header{background:var(--blue);color:#fff;padding:1.1rem 1.4rem}
+  header h1{margin:0;font-size:1.35rem} header p{margin:.25rem 0 0;opacity:.85;font-size:.92rem}
+  main{flex:1;display:grid;place-items:center;padding:2rem 1rem}
+  .tiles{display:grid;grid-template-columns:repeat(3,minmax(220px,260px));gap:1.3rem}
+  @media(max-width:820px){.tiles{grid-template-columns:1fr;width:min(92vw,340px)}}
+  a.tile{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:1.6rem 1.3rem;text-decoration:none;color:var(--ink);text-align:center;box-shadow:0 10px 30px rgba(7,36,92,.08);transition:transform .12s,border-color .12s}
+  a.tile:hover,a.tile:focus-visible{transform:translateY(-3px);border-color:var(--teal);outline:none}
+  .em{font-size:2.6rem;line-height:1;margin-bottom:.7rem}
+  .tile h2{margin:.1rem 0 .35rem;font-size:1.18rem}
+  .tile p{margin:0;color:var(--soft);font-size:.9rem;line-height:1.45}
+  .step{display:inline-block;margin-top:.8rem;background:var(--teal);color:#fff;font-weight:700;font-size:.78rem;border-radius:999px;padding:.25rem .7rem}
+  footer{text-align:center;color:var(--soft);font-size:.8rem;padding:1rem}
+</style>
+</head>
+<body>
+<header>
+  <h1>💊 Pharmacy</h1>
+  <p>Choose what you need to do. Each button opens the right screen in the pharmacy system.</p>
+</header>
+<main>
+  <div class="tiles">
+    <a class="tile" href="http://localhost:8069/web#action=435&cids=1">
+      <div class="em">📥</div>
+      <h2>Receive orders</h2>
+      <p>See the prescriptions sent by the doctors and confirm them.</p>
+      <span class="step">Step 1</span>
+    </a>
+    <a class="tile" href="http://localhost:8069/web#action=332&cids=1">
+      <div class="em">🤲</div>
+      <h2>Dispense</h2>
+      <p>Give the medicine to the patient and confirm the delivery.</p>
+      <span class="step">Step 2</span>
+    </a>
+    <a class="tile" href="http://localhost:8069/web#action=344&cids=1">
+      <div class="em">📦</div>
+      <h2>Check stock</h2>
+      <p>See how much of each medicine is left in the pharmacy.</p>
+      <span class="step">Any time</span>
+    </a>
+  </div>
+</main>
+<footer>Hospital San Juan de Dios · Lunsar — if a screen asks you to log in, use the <b>pharmacy</b> account.</footer>
+</body>
+</html>
