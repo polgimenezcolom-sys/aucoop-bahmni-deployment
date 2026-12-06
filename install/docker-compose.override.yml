@@ -1,0 +1,46 @@
+# SJD overrides for bahmni-docker (keeps upstream docker-compose.yml untouched)
+services:
+  # Overwrites the custom phase config with defaults on every start
+  bahmni-config:
+    profiles: ["disabled"]
+
+  # OpenELIS UI simplification overlay (falls back to stock startup if absent)
+  openelis:
+    command:
+      - "sh"
+      - "-c"
+      - 'O=/etc/bahmni_config/openelis/custom/start-with-overlay.sh; if [ -f "$$O" ]; then exec sh "$$O"; else echo "[SJD] no openelis overlay in this phase config; stock startup"; exec /start.sh; fi'
+
+  openelisdb:
+    healthcheck:
+      retries: 30
+      start_period: 120s
+
+  # Plain start: avoid re-importing module data (which reverts the sjd SQL simplifications)
+  odoo:
+    command: ["odoo", "-d", "odoo"]
+    deploy:
+      resources:
+        limits:
+          memory: 1024M
+
+  odoodb:
+    healthcheck:
+      retries: 30
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  odoo-connect:
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  # Custom SJD landing page and home page
+  bahmni-web:
+    volumes:
+      - "${CONFIG_VOLUME:?}/landing-index.html:/usr/local/apache2/htdocs/index.html:ro"
+      - "${CONFIG_VOLUME:?}/home-index.html:/usr/local/apache2/htdocs/bahmni/home/index.html:ro"
